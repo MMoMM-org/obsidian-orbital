@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.1...1.3.2) (2026-12-10)
+
+### Bug Fixes
+
+* **deps:** resync package-lock.json with package.json ([#62](https://github.com/MMoMM-org/obsidian-orbital/issues/62)) ([3f10462](https://github.com/MMoMM-org/obsidian-orbital/commit/3f1046266b50cb3651f53b2a6e1a2f194b35df37)), closes [58/#61](https://github.com/58/obsidian-orbital/issues/61)
+
 ## [1.3.1](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.0...1.3.1) (2026-11-22)
 
 ### Bug Fixes
