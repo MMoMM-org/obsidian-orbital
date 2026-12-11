@@ -491,14 +491,14 @@ export class OrbitalView extends ItemView {
 		// in the panel's render would do once a query had been entered.
 		const SEARCH_INPUT_SELECTOR =
 			".orbital-dangling-search-input, .orbital-context-search-input";
-		// instanceOf() instead of instanceof: in a popout window the view lives in
-		// a separate realm with its own HTMLElement constructor, so a plain
-		// `instanceof HTMLElement` compares against the MAIN window's constructor
-		// and is always false there — silently disabling focus restoration.
+		// No class check (instanceof / instanceOf()): in a popout window the view
+		// lives in a separate realm with its own constructors, so `instanceof
+		// HTMLElement` is false there before Obsidian 1.16 — silently disabling
+		// focus restoration — and Obsidian's instanceOf() is deprecated since 1.16.
+		// The selector match alone identifies the search input in any realm.
 		const active = this.panelContainer.ownerDocument?.activeElement ?? null;
 		const restoreSearchFocus =
 			active !== null &&
-			active.instanceOf(HTMLElement) &&
 			this.panelContainer.contains(active) &&
 			active.matches(SEARCH_INPUT_SELECTOR);
 		const caret = restoreSearchFocus ? (active as HTMLInputElement).selectionStart : null;
