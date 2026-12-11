@@ -8,4 +8,4 @@
 - [domain.md](domain.md) — business rules, data models
 - [decisions.md](decisions.md) — architecture choices
 - [context.md](context.md) — current focus
-- [troubleshooting.md](troubleshooting.md) — known issues
+- [troubleshooting.md](troubleshooting.md) — known issues [updated: 2026-12-11]
