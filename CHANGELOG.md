@@ -1,3 +1,9 @@
+## [1.3.4](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.3...1.3.4) (2026-12-11)
+
+### Bug Fixes
+
+* **deps:** resolve fixable Dependabot alerts in dev dependencies ([#68](https://github.com/MMoMM-org/obsidian-orbital/issues/68)) ([ddeeecb](https://github.com/MMoMM-org/obsidian-orbital/commit/ddeeecb7ac8c15a3b8c0ed3472e1d8daceef987d))
+
 ## [1.3.3](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.2...1.3.3) (2026-12-11)
 
 ### Bug Fixes
