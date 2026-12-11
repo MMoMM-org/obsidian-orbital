@@ -218,3 +218,6 @@ await generateNotes({ preset: "conventionalcommits" }, { cwd, commits, lastRelea
 Feed it one `fix`, one `feat!` with a `BREAKING CHANGE` body, and one `chore`,
 then assert the first two render and the `chore` does not. The script must live
 **inside the repo** — run from elsewhere, Node cannot resolve the packages.
+
+<!-- 2026-12-11 -->
+- **`overrides` cannot fix Dependabot alerts in npm's bundled deps** — `npm ls <pkg>` shows it under `npm@…` (via semantic-release). → Dismiss as `tolerable_risk` (CI release job only); recheck when an npm release ships the fixed version.
