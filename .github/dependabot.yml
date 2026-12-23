@@ -33,6 +33,14 @@ updates:
       # when release-notes-generator moves to writer 9.
       - dependency-name: "conventional-changelog-conventionalcommits"
         update-types: ["version-update:semver-major"]
+      # @types/node majors track Node, but Obsidian plugins run on Electron's
+      # Node 22 — a newer major breaks the type check (TS2550).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript 7 is outside typescript-eslint's supported range (<6.1),
+      # so the install fails with ERESOLVE.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
