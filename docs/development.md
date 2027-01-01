@@ -21,9 +21,9 @@ npm run live:shots # documentation images from a real Obsidian
 `npm run lint` also runs stylelint with `stylelint-no-unsupported-browser-features`
 over `styles.css`, reproducing the Obsidian community-plugin bot's CSS browser-compat
 check locally. The Chromium floor it validates against is the `browserslist` field in
-`package.json` (template default `chrome 114` for `minAppVersion` 1.5.7) — **bump it to
-match your own `minAppVersion`'s Chromium** when you raise the floor (Obsidian 1.6.5 /
-Electron 30 → `chrome 124`).
+`package.json` (`chrome 114`). It is lower than what `minAppVersion` 1.13.0 comes with, on
+purpose: Chromium belongs to the Obsidian *installer*, which the app's own updates do not
+replace. Raise it only when `styles.css` needs a newer feature.
 
 ## Test vault and hot-reload
 

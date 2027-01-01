@@ -133,3 +133,26 @@ test("links added to an existing note appear in the Relations tab", async ({ obs
 	}
 	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 });
+
+test("the command Open opens a closed right sidebar", async ({ obsidian }) => {
+	const openIn = (prepare: string) => inObsidian(obsidian, `
+		${prepare}
+		app.workspace.rightSplit.collapse();
+		if (!app.workspace.rightSplit.collapsed) throw new Error("The right sidebar did not close.");
+		app.commands.executeCommandById("orbital:open");
+	`);
+	const waitUntilShown = (message: string) => obsidian.waitFor(
+		() => inObsidian<boolean>(obsidian, `
+			const bars = [...document.querySelectorAll(".mod-right-split .orbital-tab-bar")];
+			return !app.workspace.rightSplit.collapsed && bars.length === 1 && bars[0].offsetWidth > 0;
+		`),
+		{ message },
+	);
+
+	await openIn(`app.workspace.getLeavesOfType("orbital").forEach((leaf) => leaf.detach());`);
+	await waitUntilShown("a new Orbital pane in the opened sidebar");
+
+	await openIn("");
+	await waitUntilShown("the Orbital pane that was there before in the opened sidebar");
+	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+});

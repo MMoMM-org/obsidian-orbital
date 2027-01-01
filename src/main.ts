@@ -1,5 +1,5 @@
 import { Plugin, addIcon, debounce, setIcon, setTooltip, TFile, TAbstractFile, MarkdownView } from "obsidian";
-import type { Debouncer } from "obsidian";
+import type { Debouncer, WorkspaceLeaf } from "obsidian";
 import { computeRelations } from "graph/relations";
 import { SettingsTab } from "settings/SettingsTab";
 import { DEFAULT_SETTINGS, type OrbitalSettings } from "types/index";
@@ -576,7 +576,7 @@ export default class OrbitalPlugin extends Plugin {
 		const existing = this.app.workspace.getLeavesOfType(VIEW_TYPE);
 		const first = existing[0];
 		if (first !== undefined) {
-			this.app.workspace.setActiveLeaf(first, { focus: true });
+			await this._showLeaf(first);
 			return;
 		}
 
@@ -584,6 +584,12 @@ export default class OrbitalPlugin extends Plugin {
 		if (!leaf) return;
 
 		await leaf.setViewState({ type: VIEW_TYPE, active: true });
+		await this._showLeaf(leaf);
+	}
+
+	/** Bring a leaf to the front and focus it; revealLeaf also opens a closed sidebar. */
+	private async _showLeaf(leaf: WorkspaceLeaf): Promise<void> {
+		await this.app.workspace.revealLeaf(leaf);
 		this.app.workspace.setActiveLeaf(leaf, { focus: true });
 	}
 }
