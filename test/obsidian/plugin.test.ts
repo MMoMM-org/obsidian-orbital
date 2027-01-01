@@ -95,3 +95,41 @@ test("the Relations tab shows the links of the open note", async ({ obsidian }) 
 	expect(shown).toEqual({ outgoing: ["Moon"], backlinks: ["Star"], missing: ["Ring"] });
 	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 });
+
+test("links added to an existing note appear in the Relations tab", async ({ obsidian }) => {
+	const folder = `Edited ${Date.now()}`;
+	await inObsidian(obsidian, `
+		const folder = ${JSON.stringify(folder)};
+		await app.vault.createFolder(folder);
+		await app.vault.create(folder + "/Comet.md", "Has a tail.");
+		const note = await app.vault.create(folder + "/Sky.md", "Nothing here yet.");
+		await app.workspace.getLeaf().openFile(note);
+		app.commands.executeCommandById("orbital:open");
+	`);
+
+	// A new note makes Orbital read all links again at the next change, which finds the
+	// links of the first edit in any case. Only the second edit shows that edits count.
+	const edits = [
+		{ text: "Shows a [[Comet]].", outgoing: ["Comet"], missing: [] },
+		{ text: "Shows a [[Comet]] and a [[Nebula]].", outgoing: ["Comet"], missing: ["Nebula"] },
+	];
+	for (const { text, ...expected } of edits) {
+		await inObsidian(obsidian, `
+			await app.vault.modify(app.vault.getFileByPath(${JSON.stringify(`${folder}/Sky.md`)}), ${JSON.stringify(text)});
+		`);
+		await obsidian.waitFor(
+			() => inObsidian<boolean>(obsidian, `
+				const tab = document.querySelector('.orbital-tab-bar [data-tab-id="relations"]');
+				if (!tab) return false;
+				if (tab.getAttribute("aria-selected") !== "true") tab.click();
+				const textsOf = (selector) => [...document.querySelectorAll(selector)].map((each) => each.innerText);
+				return JSON.stringify({
+					outgoing: textsOf('[data-section="outgoing"] .orbital-relations-item'),
+					missing: textsOf('[data-section="missing"] .orbital-relations-missing-target'),
+				}) === ${JSON.stringify(JSON.stringify(expected))};
+			`),
+			{ message: `the links of "${text}" in the Relations tab` },
+		);
+	}
+	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+});

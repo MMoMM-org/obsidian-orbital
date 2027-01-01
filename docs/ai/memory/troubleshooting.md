@@ -221,3 +221,6 @@ then assert the first two render and the `chore` does not. The script must live
 
 <!-- 2026-12-11 -->
 - **`overrides` cannot fix Dependabot alerts in npm's bundled deps** — `npm ls <pkg>` shows it under `npm@…` (via semantic-release). → Dismiss as `tolerable_risk` (CI release job only); recheck when an npm release ships the fixed version.
+
+<!-- 2027-01-01 -->
+- **Index misses links after an edit or in a not yet indexed vault (#87)** — at `changed` a file's `resolvedLinks`/`unresolvedLinks` are still the old ones; `resolved` fires several times during the first indexing. → Update the index at the per-file `resolve`. A live test needs two edits: after a file create, the first edit triggers a full rebuild that hides the bug.

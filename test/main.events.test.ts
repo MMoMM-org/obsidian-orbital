@@ -4,8 +4,8 @@
  * Tests cover:
  * 1. First 'resolved' after onLayoutReady → index.buildFull called exactly once;
  *    a second 'resolved' does NOT call buildFull again.
- * 2. 'changed' for a file → index.updateFile(path) called synchronously (not debounced),
- *    and a repaint scheduled.
+ * 2. 'changed' for a file → repaint. 'resolve' for a file → index.updateFile(path)
+ *    synchronously, and one debounced repaint for many files.
  * 3. vault 'rename' → index.renameFile(old, new); vault 'delete' → index.removeFile(path).
  *    Repaint scheduled after each.
  * 4. Three rapid active-leaf-change events within the debounce window → exactly ONE
@@ -133,7 +133,7 @@ describe("T2.4 — index lifecycle: metadataCache 'resolved'", () => {
 		const index = (plugin as unknown as { _index: { buildFull: () => void } })._index;
 		const buildFullSpy = vi.spyOn(index, "buildFull");
 
-		// No create/delete/rename happened — 'changed' already handled the edit.
+		// No create/delete/rename happened — 'resolve' already handles the edit.
 		resolvedHandler?.();
 		vi.advanceTimersByTime(1000);
 		expect(buildFullSpy).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe("T2.4 — index lifecycle: metadataCache 'resolved'", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Test 2 — 'changed' updates index synchronously and schedules repaint
+// Test 2 — 'changed' repaints, 'resolve' updates the index
 // ---------------------------------------------------------------------------
 
 describe("T2.4 — metadataCache 'changed' event", () => {
@@ -178,29 +178,6 @@ describe("T2.4 — metadataCache 'changed' event", () => {
 	});
 	afterEach(() => {
 		vi.useRealTimers();
-	});
-
-	it("calls index.updateFile synchronously (not debounced) when 'changed' fires", async () => {
-		const app = makeApp();
-		const plugin = await makePlugin(app);
-		await plugin.onload();
-		await flush();
-
-		const changedHandler = getRegisteredHandler(
-			app.metadataCache.on as ReturnType<typeof vi.fn>,
-			"changed",
-		);
-		expect(changedHandler).toBeDefined();
-
-		const index = (plugin as unknown as { _index: { updateFile: (p: string) => void } })._index;
-		const updateSpy = vi.spyOn(index, "updateFile");
-
-		const mockFile = { path: "notes/foo.md" };
-		changedHandler?.(mockFile);
-
-		// Must be called synchronously — no timer advance needed
-		expect(updateSpy).toHaveBeenCalledWith("notes/foo.md");
-		expect(updateSpy).toHaveBeenCalledTimes(1);
 	});
 
 	it("schedules a repaint (calls _repaintActivePanel) after 'changed'", async () => {
@@ -224,6 +201,56 @@ describe("T2.4 — metadataCache 'changed' event", () => {
 		changedHandler?.(mockFile);
 
 		await flush();
+		expect(repaintSpy).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("metadataCache 'resolve' event (#87)", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	async function loadPlugin() {
+		const app = makeApp();
+		const plugin = await makePlugin(app);
+		await plugin.onload();
+		await flush();
+		const on = app.metadataCache.on as ReturnType<typeof vi.fn>;
+		return {
+			app,
+			plugin: plugin as unknown as {
+				_index: { outgoingOf: (path: string) => string[]; danglingFor: (target: string) => unknown };
+				_repaintActivePanel: () => void;
+			},
+			changed: getRegisteredHandler(on, "changed"),
+			resolve: getRegisteredHandler(on, "resolve"),
+		};
+	}
+
+	it("takes over links that Obsidian resolves only after 'changed'", async () => {
+		const { app, plugin, changed, resolve } = await loadPlugin();
+
+		// Obsidian's order: 'changed' comes while the links are still the old ones.
+		changed?.({ path: "note.md" });
+		app.metadataCache.resolvedLinks["note.md"] = { "hub.md": 1 };
+		app.metadataCache.unresolvedLinks["note.md"] = { Nowhere: 1 };
+		resolve?.({ path: "note.md" });
+
+		expect(plugin._index.outgoingOf("note.md")).toEqual(["hub.md"]);
+		expect(plugin._index.danglingFor("Nowhere")).not.toBeNull();
+	});
+
+	it("repaints once for many resolved files", async () => {
+		const { plugin, resolve } = await loadPlugin();
+		const repaintSpy = vi.spyOn(plugin, "_repaintActivePanel");
+
+		for (const path of ["a.md", "b.md", "c.md"]) resolve?.({ path });
+		expect(repaintSpy).not.toHaveBeenCalled();
+
+		vi.advanceTimersByTime(1000);
 		expect(repaintSpy).toHaveBeenCalledTimes(1);
 	});
 });
