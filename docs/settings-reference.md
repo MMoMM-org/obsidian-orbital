@@ -9,7 +9,7 @@ when you'd want to change it.
 
 These settings appear at the top of the settings tab, above the first heading.
 
-![The settings tab — top settings and the Relations group](../assets/orbital-settings-general-relations.png)
+![The settings tab — top settings, then the Context tab and Relations groups](../assets/orbital-settings-general-relations.png)
 
 ### Default tab
 

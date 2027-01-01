@@ -29,6 +29,9 @@ test/*/.obsidian/backlink.json
 # Test coverage
 coverage/
 
+# Evidence of failed live tests and images (npm run live:*)
+.obsidian-live/
+
 # Sourcemaps
 *.map
 

@@ -63,7 +63,7 @@ export default defineConfig({
 		globals: true,
 		environment: "jsdom",
 		include: ["test/**/*.test.ts"],
-		exclude: ["test/live/**"],
+		exclude: ["test/live/**", "test/obsidian/**"],
 		coverage: {
 			provider: "v8",
 			include: ["src/**/*.ts"],
