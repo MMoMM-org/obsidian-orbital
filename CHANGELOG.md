@@ -1,3 +1,9 @@
+## [1.3.6](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.5...1.3.6) (2027-01-01)
+
+### Bug Fixes
+
+* open the closed right sidebar with the command Open ([#90](https://github.com/MMoMM-org/obsidian-orbital/issues/90)) ([a99447a](https://github.com/MMoMM-org/obsidian-orbital/commit/a99447a99e3a647287a3440f9a9379d11a829649)), closes [#86](https://github.com/MMoMM-org/obsidian-orbital/issues/86), references [#38](https://github.com/MMoMM-org/obsidian-orbital/issues/38) [#86](https://github.com/MMoMM-org/obsidian-orbital/issues/86)
+
 ## [1.3.5](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.4...1.3.5) (2027-01-01)
 
 ### Bug Fixes
