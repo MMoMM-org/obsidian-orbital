@@ -69,7 +69,7 @@ export default class OrbitalPlugin extends Plugin {
 	 * Set when a file is created/deleted/renamed AFTER the initial build. These
 	 * structural changes alter OTHER files' link resolution (e.g. creating a note
 	 * clears danglings that referenced it) — a cross-file effect the per-file
-	 * 'changed' handler can't see. The next 'resolved' (fired once the cache has
+	 * 'resolve' handler can't see. The next 'resolved' (fired once the cache has
 	 * re-resolved) consumes this flag to trigger a single debounced rebuild, so
 	 * plain edits never pay for a full rebuild.
 	 */
@@ -368,7 +368,7 @@ export default class OrbitalPlugin extends Plugin {
 
 	private _wireVaultEvents(): void {
 		// A new file changes other files' resolution (links to it stop dangling).
-		// The file's own (empty) edges are handled by 'changed'; here we only flag
+		// The file's own (empty) edges are handled by 'resolve'; here we only flag
 		// the structural change for the next 'resolved' rebuild. Guarded by
 		// _indexBuilt so the flood of 'create' events during initial load is ignored.
 		this.registerEvent(
@@ -412,13 +412,29 @@ export default class OrbitalPlugin extends Plugin {
 	}
 
 	private _wireMetadataCacheEvents(): void {
-		// Register 'changed' eagerly (not inside onLayoutReady) so it fires
+		// Both are registered eagerly (not inside onLayoutReady) so they fire
 		// for all cache updates from the start.
+		//
+		// 'changed' means that the file's text was read. Its links in resolvedLinks/
+		// unresolvedLinks are still the OLD ones, so the index must not be updated here.
 		this.registerEvent(
-			this.app.metadataCache.on("changed", (file: { path: string }) => {
-				this._index.updateFile(file.path);
+			this.app.metadataCache.on("changed", () => {
 				this._mentionService.invalidate();
 				this._repaintActivePanel();
+				this._footerRefreshDebouncer?.();
+			}),
+		);
+
+		// 'resolve' follows for each file once its links are up to date. In a vault that
+		// Obsidian has not indexed yet, this is also what brings in the links that were
+		// missing at layout-ready. 'resolved' is no substitute: it fires several times
+		// during the first indexing, before all files are done. Repaints are debounced,
+		// since one indexing run resolves many files.
+		this.registerEvent(
+			this.app.metadataCache.on("resolve", (file: { path: string }) => {
+				this._index.updateFile(file.path);
+				this._mentionService.invalidate();
+				this._refreshDebouncer?.();
 				this._footerRefreshDebouncer?.();
 			}),
 		);
@@ -444,7 +460,7 @@ export default class OrbitalPlugin extends Plugin {
 			// rename) has happened since the last build. 'resolved' fires after the
 			// cache finishes re-resolving — the correct moment to rebuild, since at
 			// vault-event time the cache is still stale. Plain edits also fire
-			// 'resolved' but are already handled incrementally by 'changed', so we
+			// 'resolved' but are already handled incrementally by 'resolve', so we
 			// skip the expensive full rebuild for them.
 			const rebuildOnResolved = debounce((): void => {
 				this._index.buildFull();

@@ -28,10 +28,9 @@ const click = (selector) => `(() => {
 })()`;
 
 /**
- * Brings the plugin into the state it has in a vault that Obsidian knows already. Here the
- * vault is new: Orbital starts while Obsidian still reads the notes, and would miss links.
- * Orbital also lists links in the order in which Obsidian has read the notes, which is
- * another one each time, so they are put in the order of their paths.
+ * Waits until Obsidian has read all notes of the new vault, and puts their links in the
+ * order of their paths: Orbital lists links in the order in which Obsidian has read the
+ * notes, which is another one each time. Orbital takes the new order when it starts again.
  */
 async function startWithAllLinks({ run, waitFor }) {
 	await waitFor("app.vault.getMarkdownFiles().every(({ path }) => path in app.metadataCache.resolvedLinks && path in app.metadataCache.unresolvedLinks)");
