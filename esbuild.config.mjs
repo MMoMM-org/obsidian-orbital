@@ -59,6 +59,10 @@ const copyAssets = {
 				copyFileSync("styles.css", "build/styles.css");
 			}
 
+			// The live commands build too, and must not change the vault, which
+			// may be open in Obsidian.
+			if (process.env.OBSIDIAN_LIVE_BUILD === "1") return;
+
 			const VAULT_DIR = "test/Orbital/.obsidian";
 			const VAULT_PLUGIN_DIR = `${VAULT_DIR}/plugins/orbital`;
 			if (!existsSync(VAULT_DIR)) return;
