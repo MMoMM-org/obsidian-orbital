@@ -26,10 +26,50 @@
 - Hot-reload (pjeby/hot-reload v0.3.0) is preinstalled — `npm run dev` keeps
   the plugin live-reloading on rebuild.
 - The plugin folder under `.obsidian/plugins/orbital/` is **deployed by
-  esbuild** on every build (copied, not symlinked) with a dev-stamped manifest
-  and a `.hotreload` marker. Do NOT edit those files or symlink them by hand —
-  the build owns them and they are gitignored.
+  esbuild** with `npm run dev` and `npm run build` (copied, not symlinked), with
+  a dev-stamped manifest and a `.hotreload` marker. Do NOT edit those files or
+  symlink them by hand — the build owns them and they are gitignored. The
+  `live:*` commands build too, but leave this vault as it is.
 
-## Live tests
+## Live tests (`test/obsidian/`)
+Real Obsidian, built plugin, empty vault. Commands, exit codes and where a
+failure is: docs/development.md › [Live tests](../docs/development.md#live-tests).
+
+- **Run them yourself** in a container session with the image variant
+  `obsidian`. A session without Obsidian ends with exit 3: nothing was tested.
+- **On the Mac, ask first.** A window opens and takes the focus. Obsidian starts
+  from an agent's session only with `OBSIDIAN_E2E_ALLOW_GUI=1`.
+- After a failure, read the error and look at the picture before you change code.
+- Import `test` from `./setup`, not from `vitest`: it starts each test without
+  open settings and collects the evidence of a failure.
+- `inObsidian()` runs code in Obsidian's page, `openSettings()` opens a settings
+  page. Look for what a user sees: Obsidian is in English here, on every machine.
+  Only dates can keep the system's language, on macOS.
+- All tests of a run share one Obsidian and one vault, in file order. Set up what
+  a test needs in the test itself, and wait for a condition, never for a time.
+- What a mock can show belongs in a unit test.
+
+## Documentation images (`test/obsidian/shots.mjs`)
+`npm run live:shots` makes them. Regions, defaults, where they go and what happens
+on a failure: docs/development.md ›
+[Documentation images](../docs/development.md#documentation-images).
+The two rules above on where to run it hold here too.
+
+- Make images for the documentation in a container session. Those from a Mac are
+  only for a first look.
+- While you work on one shot, use `npm run live:shots -- --only <name>`.
+- After exit 1 or 2 read the output first. If its report names a failed shot, read
+  the `.json` file it gives and look at the picture beside it. Otherwise only the
+  message says what is wrong, such as a failed build or a mistake in the list: what
+  is in `.obsidian-live/failed/` is then from an earlier run.
+- Write `await` before every `settings()`, `run()` and `waitFor()`. Wait for a
+  condition, never for a time.
+- Do not change theme, language or font in a scene: use `theme` and `language`.
+- **Look at every new image** before you commit it. The checks find a wrong size,
+  theme or language, but not a notice that lies on it or wrong demo data. Read
+  also what the output says about a list that scrolls.
+
+## Tests against a vault (`test/live/`)
 - See `docs/live-testing.md` (when present) for vault-backed test setup.
-- Live tests live under `test/live/` and run via `npm run test:live`.
+- They live under `test/live/` and run via `npm run test:live`. That is not
+  `npm run live:test`, which starts an Obsidian of its own.

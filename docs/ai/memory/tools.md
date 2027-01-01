@@ -41,3 +41,16 @@ gives the per-file truth.
 Baseline at #44: statements 92.7%, branches 80.7%, functions 90.6%, lines 94%.
 Weakest by far is `src/footer/BacklinkFooterManager.ts` (53% stmts, 39% branches);
 everything else is ≥84% statements.
+
+## Live tests and documentation images (real Obsidian)
+
+`npm run live:test` / `live:open` / `live:shots` run `scripts/obsidian-live.mjs`, which
+with its parts in `scripts/obsidian-live/` is delivered from Kouzou: never edit it here.
+How to use them: `docs/development.md`; rules: `test/CLAUDE.md`.
+
+- `test:live` (`test/live/`) is something else and older.
+- `tsconfig.test.json` needs `moduleResolution: bundler` for the types of
+  `obsidian-e2e/vitest`. It still reports errors in older tests; no script runs it.
+- In a new vault Orbital starts before Obsidian has resolved all links, and the order of
+  `unresolvedLinks` differs per start. `startWithAllLinks()` in `shots.mjs` handles both.
+- Set the width of the right sidebar before `expand()`: the animation overwrites it.
