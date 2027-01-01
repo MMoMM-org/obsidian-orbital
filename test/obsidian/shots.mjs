@@ -55,17 +55,19 @@ async function openNote({ run, waitFor }, path) {
 async function openPane(tools, { note, tab }) {
 	const { run, waitFor } = tools;
 	await openNote(tools, note);
+	// The sidebar is closed in a new vault, and takes its width when the command opens it.
+	// This one has room for the names of all tabs.
+	await run("app.workspace.rightSplit.setSize(560); true");
 	await run('app.commands.executeCommandById("orbital:open")');
 	await waitFor('document.querySelector(".orbital-tab-bar")');
-	// The sidebar is closed in a new vault, and takes its width when it opens. This one has
-	// room for the names of all tabs.
-	await run("app.workspace.rightSplit.setSize(560); app.workspace.rightSplit.expand(); true");
 	await waitFor("app.workspace.rightSplit.containerEl.offsetWidth === 560");
 	await run("app.workspace.requestResize(); true");
 	await waitFor('document.querySelector(".orbital-tab-bar:not(.is-narrow)")');
 	await run(click(`.orbital-tab-bar [data-tab-id="${tab}"]`));
 	// The pane has the focus, but Obsidian's commands and the status bar go by the note.
 	await run("app.workspace.setActiveLeaf(app.workspace.getMostRecentLeaf(), { focus: false }); true");
+	// Obsidian lights up the icon of the pane for a moment when a command opens it.
+	await waitFor('!document.querySelector(".is-flashing")');
 	// The words are counted a moment after the note was opened.
 	await waitFor('/\\d words[^]*\\d\\/\\d/.test(document.querySelector(".status-bar").innerText)');
 }

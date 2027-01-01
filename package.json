@@ -63,6 +63,6 @@
 		"minimatch@11": "^11.0.12"
 	},
 	"peerDependencies": {
-		"obsidian": ">=1.5.7"
+		"obsidian": ">=1.13.0"
 	}
 }

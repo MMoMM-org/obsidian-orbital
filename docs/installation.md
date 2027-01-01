@@ -10,7 +10,8 @@ covered below.
 
 ## Prerequisites
 
-- **Obsidian 1.5.7 or newer.** This is the minimum app version Orbital supports.
+- **Obsidian 1.13.0 or newer.** This is the minimum app version Orbital supports. On an
+  older Obsidian, you get the last version of Orbital that still works there.
 - **Desktop or mobile.** Orbital is not desktop-only — it runs on both.
 - **Community plugins enabled.** If your vault is in *Restricted mode*, you'll need
   to turn it off before you can install community plugins (see the steps below).

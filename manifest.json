@@ -2,7 +2,7 @@
 	"id": "orbital",
 	"name": "Orbital",
 	"version": "1.3.5",
-	"minAppVersion": "1.5.7",
+	"minAppVersion": "1.13.0",
 	"description": "Explore note relations, fix dangling links in bulk, and track recent files — all in one sidebar pane.",
 	"author": "Marcus Breiden",
 	"authorUrl": "https://www.mmomm.org",

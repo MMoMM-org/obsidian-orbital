@@ -175,6 +175,8 @@ describe("OrbitalPlugin activateView — leaf reuse", () => {
 		await flush();
 
 		// Should activate the existing leaf, not create a new one
+		// Should show it even in a closed sidebar (#86)
+		expect(app.workspace.revealLeaf).toHaveBeenCalledWith(existingLeaf);
 		expect(app.workspace.setActiveLeaf).toHaveBeenCalledWith(existingLeaf, { focus: true });
 		expect(app.workspace.getRightLeaf).not.toHaveBeenCalled();
 	});
@@ -199,6 +201,7 @@ describe("OrbitalPlugin activateView — leaf reuse", () => {
 			type: VIEW_TYPE,
 			active: true,
 		});
+		expect(app.workspace.revealLeaf).toHaveBeenCalledWith(newLeaf);
 		expect(app.workspace.setActiveLeaf).toHaveBeenCalledWith(newLeaf, { focus: true });
 	});
 
@@ -222,6 +225,7 @@ describe("OrbitalPlugin activateView — leaf reuse", () => {
 
 		// No leaf was available, so setViewState could not have been called
 		// (only assertable via getRightLeaf returning null — no leaf to call it on)
+		expect(app.workspace.revealLeaf).not.toHaveBeenCalled();
 		expect(app.workspace.setActiveLeaf).not.toHaveBeenCalled();
 	});
 
