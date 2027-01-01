@@ -1,3 +1,9 @@
+## [1.3.5](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.4...1.3.5) (2027-01-01)
+
+### Bug Fixes
+
+* show links of edited and newly indexed notes ([#89](https://github.com/MMoMM-org/obsidian-orbital/issues/89)) ([ea6917a](https://github.com/MMoMM-org/obsidian-orbital/commit/ea6917a84fadbdd17e82b2dfe83beacc06ec1492)), closes [#87](https://github.com/MMoMM-org/obsidian-orbital/issues/87), references [#87](https://github.com/MMoMM-org/obsidian-orbital/issues/87)
+
 ## [1.3.4](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.3...1.3.4) (2026-12-11)
 
 ### Bug Fixes
