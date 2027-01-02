@@ -1,6 +1,6 @@
 ---
 title: "Phase 2: Live tests, images and docs"
-status: in_progress
+status: completed
 version: "1.0"
 phase: 2
 ---
@@ -45,7 +45,7 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
      - [x] 22 of 22 names are found `[ref: PRD/AC-1.1, AC-1.2, AC-1.3]`
      - [x] Values are saved or refused `[ref: PRD/AC-3.2, AC-4.1]`; icon `[ref: PRD/AC-6.1]`
 
-- [ ] **T2.2 Look of the page and its images** `[activity: frontend-ui]`
+- [x] **T2.2 Look of the page and its images** `[activity: frontend-ui]`
 
   1. Prime: Read `joinSettings()` and the five settings shots in `test/obsidian/shots.mjs`, and
      the `.orbital-settings*` rules in `styles.css`.
@@ -56,7 +56,7 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
   4. Validate: make the five images with `npm run live:shots -- --only …` while working, then
      run all once. Look at every changed image, and compare it with the old one. Commit only
      images that really changed.
-  5. Success: [ ] Images show header, order and all sections, with nothing cut off `[ref: PRD/AC-2.1]`
+  5. Success: [x] Images show header, order and all sections, with nothing cut off `[ref: PRD/AC-2.1]`
 
 - [x] **T2.3 Documentation** `[activity: documentation]` `[model: routine]`
 
@@ -71,7 +71,7 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
   4. Validate: links work; no mention of `display()` or `FolderSuggest` outside old specs.
   5. Success: [x] Docs describe the new behaviour `[ref: PRD/Constraints]`
 
-- [ ] **T2.4 Final Validation** `[activity: validate]`
+- [x] **T2.4 Final Validation** `[activity: validate]`
 
   - Run build, type check, unit tests, lint and `npm run live:test` again on the final state.
   - Check each row of the SDD's table of acceptance criteria.

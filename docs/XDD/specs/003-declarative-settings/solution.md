@@ -421,7 +421,7 @@ Not applicable.
 | AC-4.2 | refuse what is not a whole number from 0 | settingDefinitions | unit |
 | AC-5.1 | use the folder control | settingDefinitions | unit |
 | AC-5.2 | store `""` when the folder is cleared | SettingsTab | unit |
-| AC-6.1 | set the icon `orbit`, as the pane has | SettingsTab | unit, image |
+| AC-6.1 | set the icon `orbit`, as the pane has | SettingsTab | unit, live |
 
 ## Risks and Technical Debt
 

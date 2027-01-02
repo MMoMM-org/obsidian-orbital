@@ -5,7 +5,7 @@
 | Field | Value |
 |-------|-------|
 | **Created** | 2027-01-02 |
-| **Current Phase** | Ready |
+| **Current Phase** | Implemented |
 | **Decomposition tier** | Incremental |
 | **Model tier** | hard |
 | **Last Updated** | 2027-01-02 |
@@ -39,6 +39,9 @@
 | 2027-01-02 | Decomposition tier: Incremental | Classifier recommended Incremental (4 Must-Have features, 15 criteria, 1 new component, no parallel work). Accepted. |
 | 2027-01-02 | Model tier: hard | Classifier recommended hard (adr_count=5; no High risks; no new patterns). Accepted. |
 | 2027-01-02 | Plan approved, start the implementation | Owner confirmed it without changes |
+| 2027-01-02 | AC-6.1 reworded: the icon shows at the search hits, not in the list of pages | Obsidian 1.16.2 hides the icons of all community plugins in that list; owner agreed |
+| 2027-01-02 | Setting descriptions have Obsidian's standard size | The own rule made them larger than the names; removed in T2.2 |
+| 2027-01-02 | Implementation complete | Branch `feature/declarative-settings`: definitions, adapter, live tests of page and search, 5 images, docs; 874 unit and 12 live tests pass |
 
 ## Context
 

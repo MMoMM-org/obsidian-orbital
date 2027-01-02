@@ -154,8 +154,9 @@ names and its stored values, so nobody has to relearn or reconfigure anything.
 - **User Story:** As an Orbital user, I want to recognise Orbital in the list so that I find
   its page faster.
 - **Acceptance Criteria (Gherkin Format):**
-  - [ ] AC-6.1: Given the settings are open, When the user looks at the list of plugin
-    pages, Then Orbital has its orbit icon.
+  - [ ] AC-6.1: Given the settings are open, When the user searches them and Orbital has
+    hits, Then its orbit icon is above these hits. (Obsidian 1.16.2 hides the icons of all
+    community plugins in the list of pages.)
 
 ### Could Have Features
 - Extra search terms for settings whose names lack an obvious word, such as "ignore" for the
