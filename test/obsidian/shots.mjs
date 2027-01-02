@@ -103,21 +103,23 @@ const hideBehindDialog = ({ run }) => run('document.querySelector(".app-containe
 const clickInboxAction = (label) => click(`[data-target="Inbox"] [aria-label="${label}"]`);
 
 /**
- * Puts the settings from one heading to the next into one element, so that an image can
- * show more than one group. Without `from` it starts at the top of the page, with the
- * brand header.
+ * Puts the groups of settings from one heading to the next into one element, so that an
+ * image can show more than one. Without `from` it starts at the top of the page, with the
+ * group that has the brand header and no heading.
+ *
+ * The element is a group itself, so Obsidian keeps its space to the groups around it. At
+ * the top it also stands for the page: the styles look for the header in its first group.
  */
 const joinSettings = ({ from, to }) => `(() => {
-	const page = document.querySelector(".orbital-settings");
-	const rows = [...page.children];
+	const groups = [...document.querySelectorAll(".orbital-settings > .setting-group")];
 	const indexOf = (heading) => {
-		const index = rows.findIndex((row) => row.matches(".setting-item-heading") && row.innerText.trim() === heading);
-		if (index === -1) throw new Error("There is no heading " + heading);
+		const index = groups.findIndex((group) => group.querySelector(".setting-item-heading")?.innerText.trim() === heading);
+		if (index === -1) throw new Error("There is no group with the heading " + heading);
 		return index;
 	};
 	const start = ${from ? `indexOf(${JSON.stringify(from)})` : "0"};
-	const part = rows.slice(start, indexOf(${JSON.stringify(to)}));
-	const around = createDiv("shot-settings");
+	const part = groups.slice(start, indexOf(${JSON.stringify(to)}));
+	const around = createDiv("setting-group shot-settings${from ? "" : " orbital-settings"}");
 	around.style.padding = "12px";
 	part[0].before(around);
 	around.append(...part);

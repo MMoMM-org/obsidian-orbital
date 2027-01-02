@@ -15,9 +15,8 @@
   `createMockCachedMetadata`); add more there rather than inline.
 
 ## Obsidian mock
-- The mock fires real DOM events for `Setting` + UI primitives (Text, Toggle,
-  Button, Dropdown). Tests can dispatch clicks/inputs against `inputEl`,
-  `toggleEl`, `buttonEl`, `selectEl`.
+- The mock does not draw the settings page. Test the definitions and
+  `getControlValue()` / `setControlValue()`; the live tests check the drawn page.
 - TypeScript checks the tests against the real `obsidian.d.ts`, not the mock. Pass a
   mock object to code from `src/` with `realApp()`, `realLeaf()`, … from
   `helpers/real.ts`, and build the plugin with `newPlugin()`. vitest does not check
