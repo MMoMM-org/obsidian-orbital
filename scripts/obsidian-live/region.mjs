@@ -187,7 +187,8 @@ function settingsPage({ nodesIn, boxOf, isShown, placeOf }) {
  *   headings  the headings on the plugin's settings page, null without that page
  *   box       the region in whole pixels, rounded outwards: all that one can see of
  *             it, also where a part of it reaches beyond the box of its parent, and
- *             what lies over it, such as an open menu
+ *             what lies over it, such as an open menu; for a section also a little of
+ *             the free space above it
  *   missing   how much higher the window must be to show all of it
  *   hiding    the elements in it that one would have to scroll to see all of what is
  *             in them: name, pixels, and whether that counts against the image
@@ -253,15 +254,31 @@ function findRegion(region, { grow = false }, tools, { page, headings, titleOf, 
 		return { parts, elements: new Set([...parts.map(({ node }) => node).filter(isElement), ...cutting]) };
 	};
 	const boxAround = (parts) => parts.reduce((sum, { box }) => join(sum, box), NOTHING);
+	const inSection = new Set(kind === "section" ? nodes : []);
+	const besideSection = kind === "section" ? nodesIn(page).filter((each) => !inSection.has(each) && !each.contains(element) && !isLayer(each)) : [];
+	/**
+	 * The box around these parts. Above a section up to 12 pixels of free space belong to
+	 * it, or its heading would touch the edge of the image: as far as the page goes, and
+	 * never with a part of what stands there.
+	 */
+	const regionOf = (parts) => {
+		const box = boxAround(parts);
+		if (kind !== "section" || isEmpty(box)) return box;
+		// What is further out does not count: the page can be scrolled up beyond its edge.
+		const start = outer.map((each) => inside(each).top - each.scrollTop).find(Number.isFinite) ?? 0;
+		const above = besideSection.map((each) => boxOf(each, page)).filter((each) => each && each.top < box.top && each.left < box.right && each.right > box.left);
+		const end = Math.ceil(Math.max(start, ...above.map(({ bottom }) => bottom)));
+		return { ...box, top: Math.min(box.top, Math.max(box.top - 12, end)) };
+	};
 	let { parts, elements } = look(nodes, around);
 	for (const each of outer) {
 		const view = inside(each);
-		const { top, bottom } = boxAround(parts);
+		const { top, bottom } = regionOf(parts);
 		if (!scrolls(each, "Y") || (top >= view.top && bottom <= view.bottom)) continue;
 		each.scrollTop += Math.floor(top - view.top);
 		({ parts, elements } = look(nodes, around));
 	}
-	const whole = boxAround(parts);
+	const whole = regionOf(parts);
 	const { left, top, right, bottom } = whole;
 	const view = outer.map(inside).reduce(overlap, screen);
 
