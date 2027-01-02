@@ -1,8 +1,5 @@
 /**
- * HeaderSection — verifies the manifest-driven identity line and the hanko
- * `<img>` slot. The hanko comes from a build-time data URI in production;
- * this test only asserts the slot renders when an inlined URL is wired up,
- * so it stays green for new plugins that haven't dropped in their hanko yet.
+ * HeaderSection — verifies the manifest-driven identity line and the tagline.
  */
 
 import {describe, it, expect} from "vitest";
@@ -22,39 +19,46 @@ function makeManifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
 	} as PluginManifest;
 }
 
+function renderHeader(overrides: Partial<PluginManifest> = {}): HTMLElement {
+	const section = new HeaderSection({plugin: {manifest: makeManifest(overrides)}});
+	const container = augmentEl(document.createElement("div"));
+	section.render(container);
+	return container;
+}
+
 describe("HeaderSection", () => {
-	it("renders the manifest-driven identity line", () => {
-		const section = new HeaderSection({plugin: {manifest: makeManifest({version: "1.2.3"})}});
-		const container = augmentEl(document.createElement("div"));
+	it("renders the plugin name", () => {
+		const container = renderHeader();
 
-		section.render(container);
+		expect(container.querySelector(".orbital-plugin-name")?.textContent).toBe("Orbital");
+	});
 
-		const text = container.textContent ?? "";
-		expect(text).toContain("v1.2.3");
-		expect(text).toContain("Marcus Breiden");
-		expect(text).toContain("Documentation");
+	it("renders the version and the author", () => {
+		const container = renderHeader({version: "1.2.3"});
+
+		const identity = container.querySelector(".orbital-header-identity")?.textContent ?? "";
+		expect(identity).toContain("v1.2.3");
+		expect(identity).toContain("Marcus Breiden");
+	});
+
+	it("renders the documentation link", () => {
+		const container = renderHeader();
+
+		const link = Array.from(container.querySelectorAll("a"))
+			.find((a) => a.textContent === "Documentation");
+		expect(link?.getAttribute("href")).toBe("https://github.com/MMoMM-org/obsidian-orbital");
 	});
 
 	it("renders the curated tagline", () => {
-		const section = new HeaderSection({plugin: {manifest: makeManifest()}});
-		const container = augmentEl(document.createElement("div"));
-
-		section.render(container);
+		const container = renderHeader();
 
 		const tagline = container.querySelector("p.orbital-tagline");
 		expect(tagline?.textContent).toBe("See what orbits your notes.");
 	});
 
-	it("does not render a hanko image until one is wired up", () => {
-		// Default scaffold ships hankoImageUrl = null; once a plugin drops in
-		// assets/<plugin-id>_hanko_144.png and uncomments the import, this
-		// expectation flips. The mirror test ('renders the hanko image
-		// without a runtime asset resolver') belongs in the consuming repo.
-		const section = new HeaderSection({plugin: {manifest: makeManifest()}});
-		const container = augmentEl(document.createElement("div"));
+	it("renders no image", () => {
+		const container = renderHeader();
 
-		section.render(container);
-
-		expect(container.querySelector("img.mp-header-hanko")).toBeNull();
+		expect(container.querySelector("img")).toBeNull();
 	});
 });

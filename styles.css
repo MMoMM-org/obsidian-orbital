@@ -48,14 +48,6 @@
 	color: var(--text-muted);
 }
 
-.orbital-header-hanko {
-	flex: 0 0 auto;
-	display: block;
-	margin-left: auto;
-	width: 72px;
-	height: 72px;
-}
-
 .orbital-settings .setting-item-description {
 	color: var(--text-muted);
 	font-size: var(--font-small);
