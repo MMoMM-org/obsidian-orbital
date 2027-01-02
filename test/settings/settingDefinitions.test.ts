@@ -56,7 +56,7 @@ const PAGE: Section[] = [
 			{
 				key: "showStatusBar",
 				name: "Show status bar item",
-				desc: "Show the orbit icon with backlink / 2nd-hop counts for the active note. Click it to open the relations tab.",
+				desc: "Show the orbit icon with backlink / 2nd-hop counts for the active note. Click it to open the Orbital pane.",
 				type: "toggle",
 			},
 		],

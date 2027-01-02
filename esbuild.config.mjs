@@ -121,14 +121,6 @@ const context = await esbuild.context({
 	treeShaking: true,
 	outfile: `${outdir}/main.js`,
 	minify: prod,
-	loader: {
-		// Inline binary assets as base64 data URIs. The Obsidian Community
-		// Plugins installer and BRAT both fetch only `main.js`, `manifest.json`,
-		// and `styles.css` from a release — anything in a sibling `assets/`
-		// folder is silently dropped. Inlining the hanko (and any other build-
-		// time PNG) keeps it reachable on every install path.
-		".png": "dataurl",
-	},
 	plugins: [copyAssets],
 });
 

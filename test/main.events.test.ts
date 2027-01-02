@@ -391,6 +391,70 @@ describe("T2.4 — active-leaf-change debounce coalescing", () => {
 });
 
 // ---------------------------------------------------------------------------
+// A changed "Refresh debounce" setting applies without reloading the plugin
+// ---------------------------------------------------------------------------
+
+describe("changed refresh debounce setting", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	async function loadedPlugin() {
+		const app = makeApp();
+		const plugin = await makePlugin(app);
+		await plugin.onload();
+		await flush();
+		plugin.settings.refreshDebounceMs = 1000;
+		return { app, plugin };
+	}
+
+	it("delays the repaint of the pane by the new value", async () => {
+		const { app, plugin } = await loadedPlugin();
+		const repaint = vi.spyOn(
+			plugin as unknown as { _repaintActivePanel: () => void },
+			"_repaintActivePanel",
+		);
+
+		getRegisteredHandler(app.workspace.on as ReturnType<typeof vi.fn>, "active-leaf-change")?.();
+
+		vi.advanceTimersByTime(999);
+		expect(repaint).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(repaint).toHaveBeenCalledTimes(1);
+	});
+
+	it("delays the refresh of the footers by the new value", async () => {
+		const { app, plugin } = await loadedPlugin();
+		const footers = (plugin as unknown as { _footerManager: { refreshAll: () => void } })._footerManager;
+		const refreshAll = vi.spyOn(footers, "refreshAll");
+
+		getRegisteredHandler(app.metadataCache.on as ReturnType<typeof vi.fn>, "changed")?.();
+
+		vi.advanceTimersByTime(999);
+		expect(refreshAll).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(refreshAll).toHaveBeenCalledTimes(1);
+	});
+
+	it("delays the rebuild of the index by the new value", async () => {
+		const { app, plugin } = await loadedPlugin();
+		const index = (plugin as unknown as { _index: { buildFull: () => void } })._index;
+		const buildFull = vi.spyOn(index, "buildFull");
+
+		getRegisteredHandler(app.vault.on as ReturnType<typeof vi.fn>, "create")?.();
+		getRegisteredHandler(app.metadataCache.on as ReturnType<typeof vi.fn>, "resolved")?.();
+
+		vi.advanceTimersByTime(999);
+		expect(buildFull).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(buildFull).toHaveBeenCalledTimes(1);
+	});
+});
+
+// ---------------------------------------------------------------------------
 // Test 5 — cleanup: all events registered via registerEvent, cleared on unload
 // ---------------------------------------------------------------------------
 

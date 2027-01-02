@@ -1,5 +1,5 @@
-import { Plugin, addIcon, debounce, setIcon, setTooltip, TFile, TAbstractFile, MarkdownView } from "obsidian";
-import type { Debouncer, WorkspaceLeaf } from "obsidian";
+import { Plugin, addIcon, setIcon, setTooltip, TFile, TAbstractFile, MarkdownView } from "obsidian";
+import type { WorkspaceLeaf } from "obsidian";
 import { computeRelations } from "graph/relations";
 import { SettingsTab } from "settings/SettingsTab";
 import { DEFAULT_SETTINGS, type OrbitalSettings } from "types/index";
@@ -20,6 +20,7 @@ import { RecentFilesStore } from "recent/RecentFilesStore";
 import { DragInsertHelper } from "recent/DragInsertHelper";
 import { createLogger } from "shared/logger";
 import type { Logger } from "shared/logger";
+import { createRefreshDebouncer, type RefreshDebouncer } from "shared/refreshDebouncer";
 
 /**
  * Custom "orbit" icon — a central body, a tilted orbit ring, and a satellite.
@@ -54,13 +55,13 @@ export default class OrbitalPlugin extends Plugin {
 	});
 
 	/** Debounced handler for active-leaf-change events (trailing). */
-	_refreshDebouncer: Debouncer<[], void> | null = null;
+	_refreshDebouncer: RefreshDebouncer | null = null;
 
 	/** Auto-footer manager — renders backlink footers in reading view + live preview. */
 	_footerManager: BacklinkFooterManager | null = null;
 
 	/** Debounced footer content refresh for edits/structural changes. */
-	_footerRefreshDebouncer: Debouncer<[], void> | null = null;
+	_footerRefreshDebouncer: RefreshDebouncer | null = null;
 
 	/** True once the index has been built (at layout-ready). */
 	private _indexBuilt = false;
@@ -328,12 +329,9 @@ export default class OrbitalPlugin extends Plugin {
 	 * index would otherwise read "Backlinks: 0").
 	 */
 	private _wireFooterEvents(): void {
-		const debounced = debounce(
-			(): void => {
-				this._footerManager?.refreshAll();
-			},
-			this.settings.refreshDebounceMs,
-			true,
+		const debounced = createRefreshDebouncer(
+			() => this._footerManager?.refreshAll(),
+			() => this.settings.refreshDebounceMs,
 		);
 		this._footerRefreshDebouncer = debounced;
 		this.register(() => this._footerRefreshDebouncer?.cancel());
@@ -351,7 +349,7 @@ export default class OrbitalPlugin extends Plugin {
 			this._repaintActivePanel();
 		};
 
-		const debounced = debounce(refreshFn, this.settings.refreshDebounceMs, true);
+		const debounced = createRefreshDebouncer(refreshFn, () => this.settings.refreshDebounceMs);
 		this._refreshDebouncer = debounced;
 
 		// Register cleanup so _runCleanup() cancels the timer.
@@ -462,13 +460,13 @@ export default class OrbitalPlugin extends Plugin {
 			// vault-event time the cache is still stale. Plain edits also fire
 			// 'resolved' but are already handled incrementally by 'resolve', so we
 			// skip the expensive full rebuild for them.
-			const rebuildOnResolved = debounce((): void => {
+			const rebuildOnResolved = createRefreshDebouncer((): void => {
 				this._index.buildFull();
 				this._mentionService.invalidate();
 				this._repaintActivePanel();
 				this._footerManager?.refreshAll();
 				this._log.debug("index rebuilt after structural change");
-			}, this.settings.refreshDebounceMs, true);
+			}, () => this.settings.refreshDebounceMs);
 			this.register(() => rebuildOnResolved.cancel());
 
 			this.registerEvent(

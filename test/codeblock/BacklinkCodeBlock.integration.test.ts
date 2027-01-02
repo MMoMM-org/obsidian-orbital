@@ -355,6 +355,23 @@ describe("BacklinkCodeBlock integration — live refresh", () => {
 		expect(el.querySelector(".orbital-backlink-count")?.textContent).toBe("Backlinks: 2");
 	});
 
+	it("uses a changed refresh debounce setting in a block that is already open", async () => {
+		vi.useFakeTimers();
+		const { el, app, plugin, resolvedLinks } = await integrationSetup({
+			resolved: { "a.md": { "Subject.md": 1 } },
+		});
+		plugin.settings.refreshDebounceMs = 1000;
+		resolvedLinks["a.md"] = {};
+		plugin._index.updateFile("a.md");
+
+		lastHandler(app.metadataCache.on, "changed")();
+
+		vi.advanceTimersByTime(999);
+		expect(el.querySelector(".orbital-backlink-count")?.textContent).toBe("Backlinks: 1");
+		vi.advanceTimersByTime(1);
+		expect(el.querySelector(".orbital-backlink-count")?.textContent).not.toBe("Backlinks: 1");
+	});
+
 	it("re-renders after vault 'rename' with updated source label", async () => {
 		vi.useFakeTimers();
 		const { el, app, plugin } = await integrationSetup({

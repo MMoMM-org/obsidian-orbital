@@ -15,10 +15,10 @@
  * See docs/XDD/specs/002-backlink-codeblock/solution.md (Runtime View).
  */
 
-import { debounce } from "obsidian";
 import { parseBacklinkBlockConfig } from "codeblock/BacklinkBlockConfig";
 import { BacklinkRenderChild } from "codeblock/BacklinkRenderChild";
 import type { BacklinkDeps } from "codeblock/BacklinkRenderChild";
+import { createRefreshDebouncer } from "shared/refreshDebouncer";
 
 // Re-exported so existing importers (main.ts, tests) keep their import site.
 export type { BacklinkDeps } from "codeblock/BacklinkRenderChild";
@@ -39,12 +39,11 @@ export class BacklinkCodeBlock extends BacklinkRenderChild {
 	onload(): void {
 		this.config = parseBacklinkBlockConfig(this.rawSource);
 
-		const debouncer = debounce(
+		const debouncer = createRefreshDebouncer(
 			(): void => {
 				void this.render();
 			},
-			this.deps.getSettings().refreshDebounceMs,
-			true,
+			() => this.deps.getSettings().refreshDebounceMs,
 		);
 		this.register(() => debouncer.cancel());
 
