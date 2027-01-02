@@ -80,7 +80,7 @@ unit tests pass.
      - [ ] Immediate effects as before `[ref: PRD/AC-3.3, AC-3.4]`
      - [ ] Icon `[ref: PRD/AC-6.1]`
 
-- [ ] **T1.3 Header without the seal** `[activity: frontend-ui]` `[parallel: true]` `[model: routine]`
+- [x] **T1.3 Header without the seal** `[activity: frontend-ui]` `[parallel: true]` `[model: routine]`
 
   1. Prime: Read `src/settings/HeaderSection.ts`, its test and `.orbital-header-hanko` in
      `styles.css`.
@@ -88,7 +88,7 @@ unit tests pass.
      `img`. This is a removal: the tests that stay must pass before and after.
   3. Implement (GREEN): Remove the seal code, its CSS rule and the comments about it.
   4. Validate: unit tests pass; lint clean.
-  5. Success: [ ] Nothing in `src/`, `styles.css` or `test/` mentions a hanko `[ref: SDD/Directory Map]`
+  5. Success: [x] Nothing in `src/`, `styles.css` or `test/` mentions a hanko `[ref: SDD/Directory Map]`
 
 - [ ] **T1.4 Phase Validation** `[activity: validate]`
 
