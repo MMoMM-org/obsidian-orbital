@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.6...1.4.0) (2027-01-02)
+
+### Features
+
+* show the settings in Obsidian's settings search ([#97](https://github.com/MMoMM-org/obsidian-orbital/issues/97)) ([65b570c](https://github.com/MMoMM-org/obsidian-orbital/commit/65b570cee61c329a54b463bc0a05de41785afc06)), closes [#38](https://github.com/MMoMM-org/obsidian-orbital/issues/38), references [#38](https://github.com/MMoMM-org/obsidian-orbital/issues/38)
+
 ## [1.3.6](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.5...1.3.6) (2027-01-01)
 
 ### Bug Fixes
