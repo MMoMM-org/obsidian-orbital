@@ -28,7 +28,7 @@ phase: 1
 After this phase the page is declarative, `display()` and `FolderSuggest` are gone, and all
 unit tests pass.
 
-- [ ] **T1.1 The page as data (`settingDefinitions`)** `[activity: frontend-ui]`
+- [x] **T1.1 The page as data (`settingDefinitions`)** `[activity: frontend-ui]`
 
   1. Prime: Read `src/settings/SettingsTab.ts` (names, descriptions, options, order),
      `[ref: SDD/Internal API Changes]` and `[ref: SDD/User Interface & UX]`.
@@ -49,9 +49,9 @@ unit tests pass.
      "hide" to both exclusion settings and "history" to the recent list.
   4. Validate: unit tests pass; lint clean; types check.
   5. Success:
-     - [ ] All 22 settings are defined once, searchable, with their texts `[ref: PRD/AC-1.1, AC-1.2, AC-2.2]`
-     - [ ] Header is excluded from the search; order is right `[ref: PRD/AC-1.3, AC-2.1]`
-     - [ ] Number rules and folder control `[ref: PRD/AC-4.1, AC-4.2, AC-5.1]`
+     - [x] All 22 settings are defined once, searchable, with their texts `[ref: PRD/AC-1.1, AC-1.2, AC-2.2]`
+     - [x] Header is excluded from the search; order is right `[ref: PRD/AC-1.3, AC-2.1]`
+     - [x] Number rules and folder control `[ref: PRD/AC-4.1, AC-4.2, AC-5.1]`
 
 - [ ] **T1.2 The values (`SettingsTab`)** `[activity: frontend-ui]`
 
