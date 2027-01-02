@@ -26,7 +26,7 @@ phase: 2
 
 After this phase the page is checked in a real Obsidian, and docs and images match it.
 
-- [ ] **T2.1 Live tests of the page and the search** `[activity: e2e-testing]`
+- [x] **T2.1 Live tests of the page and the search** `[activity: e2e-testing]`
 
   1. Prime: Read `test/obsidian/plugin.test.ts` and `[ref: SDD/Verified in a real Obsidian]`.
      The hits are in `.setting-search-results`, the field is the `input[type="search"]` of
@@ -42,8 +42,8 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
   3. Implement: fix what the tests find in `src/settings/`.
   4. Validate: `npm run live:test` passes.
   5. Success:
-     - [ ] 22 of 22 names are found `[ref: PRD/AC-1.1, AC-1.2, AC-1.3]`
-     - [ ] Values are saved or refused `[ref: PRD/AC-3.2, AC-4.1]`; icon `[ref: PRD/AC-6.1]`
+     - [x] 22 of 22 names are found `[ref: PRD/AC-1.1, AC-1.2, AC-1.3]`
+     - [x] Values are saved or refused `[ref: PRD/AC-3.2, AC-4.1]`; icon `[ref: PRD/AC-6.1]`
 
 - [ ] **T2.2 Look of the page and its images** `[activity: frontend-ui]`
 
