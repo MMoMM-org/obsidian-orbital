@@ -201,7 +201,8 @@ source. The third turns on the automatic footer. See the
 - **Type:** number (milliseconds) — whole number, 0 or higher
 - **Default:** 300
 - **Effect:** the delay before the Relations tab refreshes after a file change.
-  Debouncing prevents flicker when you switch notes rapidly.
+  Debouncing prevents flicker when you switch notes rapidly. A new value applies from
+  the next change on.
 - **When to change:** raise it on slower machines or large vaults to reduce churn;
   lower it for snappier updates.
 
