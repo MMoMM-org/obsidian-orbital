@@ -13,6 +13,7 @@ import type {
 } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
 import { settingDefinitions, type SettingKey } from "../../src/settings/settingDefinitions";
+import { DEFAULT_SETTINGS } from "../../src/types/index";
 
 interface Row {
 	key: SettingKey;
@@ -311,6 +312,13 @@ describe("settingDefinitions", () => {
 		expect(keys).not.toContain("recentFiles");
 	});
 
+	it("has every stored setting but recentFiles, so a new one cannot be forgotten", () => {
+		const keys = controlRows().map((row) => row.control.key as string);
+		const stored = Object.keys(DEFAULT_SETTINGS).filter((key) => key !== "recentFiles");
+
+		expect(keys.sort()).toEqual(stored.sort());
+	});
+
 	it("lets the search find every setting", () => {
 		const rows = controlRows();
 
@@ -349,6 +357,7 @@ describe("settingDefinitions", () => {
 		if (control.type !== "number") throw new Error(`${key} is not a number control`);
 
 		expect(control.min).toBe(min);
+		expect(control.step).toBe(1);
 		expect(control.defaultValue).toBe(defaultValue);
 		for (const value of accepted) {
 			expect(control.validate?.(value), String(value)).toBeUndefined();

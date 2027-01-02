@@ -2,16 +2,15 @@
  * Obsidian API mock for unit testing.
  *
  * Convergent shape from Kado v0.7.x and miyo-tomo-hashi: realistic enough
- * that SettingsTab UI tests, Modal/View tests, and lifecycle/cleanup tests
- * can run without an actual Obsidian runtime. Extend as needed when adding
+ * that SettingsTab tests, Modal/View tests, and lifecycle/cleanup tests can
+ * run without an actual Obsidian runtime. Extend as needed when adding
  * new Obsidian API usage.
  *
  * Key behaviours:
  * - augmentEl(): mounts Obsidian's `createEl/createDiv/createSpan/empty/
  *   addClass/removeClass/toggleClass` helpers onto plain DOM elements.
- * - Setting + UI components (Text/Toggle/Button/Dropdown) attach real DOM
- *   nodes and fire real events, so tests can dispatch clicks and inputs
- *   against `inputEl` / `toggleEl` / `buttonEl` / `selectEl`.
+ * - PluginSettingTab: reads and writes plain values, but does not draw the
+ *   page. What the page looks like is checked by the live tests.
  * - Plugin: tracks register() callbacks; `_runCleanup()` simulates onunload.
  * - Notice: tracks instances via `Notice._instances` (reset with `Notice._reset()`).
  */
@@ -250,7 +249,7 @@ export class Plugin extends Component {
 	}
 
 	loadData = vi.fn(async () => ({}));
-	saveData = vi.fn(async () => {});
+	saveData = vi.fn(async (_data?: unknown) => {});
 	addRibbonIcon = vi.fn(() => document.createElement("div"));
 	addStatusBarItem = vi.fn(() => augmentEl(document.createElement("div")));
 	addCommand = vi.fn();
@@ -384,45 +383,6 @@ export class Setting {
 
 	setName = vi.fn((name: string) => {
 		this.nameEl.textContent = name;
-		this.settingEl.setAttribute("data-setting-name", name);
-		return this;
-	});
-	setDesc = vi.fn((desc: string) => {
-		this.descEl.textContent = desc;
-		return this;
-	});
-	setHeading = vi.fn(() => {
-		this.settingEl.classList.add("setting-heading");
-		return this;
-	});
-	addText = vi.fn((cb: (text: TextComponent) => void) => {
-		const text = new TextComponent();
-		this.settingEl.appendChild(text.inputEl);
-		cb(text);
-		return this;
-	});
-	addToggle = vi.fn((cb: (toggle: ToggleComponent) => void) => {
-		const toggle = new ToggleComponent();
-		this.settingEl.appendChild(toggle.toggleEl);
-		cb(toggle);
-		return this;
-	});
-	addDropdown = vi.fn((cb: (dropdown: DropdownComponent) => void) => {
-		const dropdown = new DropdownComponent();
-		this.settingEl.appendChild(dropdown.selectEl);
-		cb(dropdown);
-		return this;
-	});
-	addButton = vi.fn((cb: (button: ButtonComponent) => void) => {
-		const button = new ButtonComponent();
-		this.settingEl.appendChild(button.buttonEl);
-		cb(button);
-		return this;
-	});
-	addTextArea = vi.fn((cb: (textarea: TextAreaComponent) => void) => {
-		const ta = new TextAreaComponent();
-		this.settingEl.appendChild(ta.inputEl);
-		cb(ta);
 		return this;
 	});
 }
@@ -645,192 +605,37 @@ function makeObsidianEl(tag = "div"): HTMLElement {
 	return augmentEl(document.createElement(tag));
 }
 
+/**
+ * PluginSettingTab — keeps the definitions and passes values through, like the
+ * original. It does not draw: a copy of Obsidian's renderer would only test itself.
+ */
 export class PluginSettingTab {
 	app: App;
 	plugin: Plugin;
+	icon = "";
 	containerEl = makeObsidianEl("div");
+	settingItems: unknown[] = [];
 	constructor(app: App, plugin: Plugin) {
 		this.app = app;
 		this.plugin = plugin;
 	}
-	display() {}
+	getSettingDefinitions(): unknown[] {
+		return [];
+	}
+	update(): void {
+		this.settingItems = this.getSettingDefinitions();
+	}
+	getControlValue(key: string): unknown {
+		return this.storedSettings()[key];
+	}
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		this.storedSettings()[key] = value;
+		await this.plugin.saveData(this.storedSettings());
+	}
 	hide() {}
-}
-
-// --- UI Primitives ---
-
-/**
- * TextComponent — exposes `inputEl` so tests can set value and fire events
- * directly. Bound via `addText(cb => cb.onChange(...))` in production code.
- */
-class TextComponent {
-	inputEl: HTMLInputElement;
-	_onChange?: (value: string) => void;
-
-	constructor() {
-		this.inputEl = document.createElement("input");
-		this.inputEl.type = "text";
+	private storedSettings(): Record<string, unknown> {
+		return (this.plugin as unknown as { settings: Record<string, unknown> }).settings;
 	}
-
-	setValue = vi.fn((v: string) => {
-		this.inputEl.value = v;
-		return this;
-	});
-	setPlaceholder = vi.fn((p: string) => {
-		this.inputEl.placeholder = p;
-		return this;
-	});
-	onChange = vi.fn((cb: (value: string) => void) => {
-		this._onChange = cb;
-		this.inputEl.addEventListener("input", () => cb(this.inputEl.value));
-		return this;
-	});
-}
-
-/** ToggleComponent — exposes `toggleEl` so tests can click to flip state. */
-class ToggleComponent {
-	toggleEl: HTMLElement;
-	_value = false;
-	_onChange?: (value: boolean) => void;
-
-	constructor() {
-		this.toggleEl = document.createElement("div");
-		this.toggleEl.setAttribute("role", "switch");
-		this.toggleEl.addEventListener("click", () => {
-			this._value = !this._value;
-			this.toggleEl.setAttribute("aria-checked", String(this._value));
-			this._onChange?.(this._value);
-		});
-	}
-
-	setValue = vi.fn((v: boolean) => {
-		this._value = v;
-		this.toggleEl.setAttribute("aria-checked", String(v));
-		return this;
-	});
-	onChange = vi.fn((cb: (value: boolean) => void) => {
-		this._onChange = cb;
-		return this;
-	});
-}
-
-/** ButtonComponent — exposes `buttonEl` so tests can dispatch real clicks. */
-class ButtonComponent {
-	buttonEl: HTMLButtonElement;
-	_onClick?: () => void;
-
-	constructor() {
-		this.buttonEl = document.createElement("button");
-		this.buttonEl.addEventListener("click", () => this._onClick?.());
-	}
-
-	setButtonText = vi.fn((text: string) => {
-		this.buttonEl.textContent = text;
-		return this;
-	});
-	setCta = vi.fn(() => {
-		this.buttonEl.classList.add("mod-cta");
-		return this;
-	});
-	setWarning = vi.fn(() => {
-		this.buttonEl.classList.add("mod-warning");
-		return this;
-	});
-	setIcon = vi.fn(() => this);
-	setTooltip = vi.fn((text: string) => {
-		this.buttonEl.setAttribute("aria-label", text);
-		return this;
-	});
-	onClick = vi.fn((cb: () => void) => {
-		this._onClick = cb;
-		return this;
-	});
-}
-
-/** TextAreaComponent — exposes `inputEl` (textarea) so tests can set value and fire events. */
-class TextAreaComponent {
-	inputEl: HTMLTextAreaElement;
-	_onChange?: (value: string) => void;
-
-	constructor() {
-		this.inputEl = document.createElement("textarea");
-	}
-
-	setValue = vi.fn((v: string) => {
-		this.inputEl.value = v;
-		return this;
-	});
-	setPlaceholder = vi.fn((p: string) => {
-		this.inputEl.placeholder = p;
-		return this;
-	});
-	onChange = vi.fn((cb: (value: string) => void) => {
-		this._onChange = cb;
-		this.inputEl.addEventListener("input", () => cb(this.inputEl.value));
-		return this;
-	});
-}
-
-/**
- * DropdownComponent — exposes `selectEl` (an HTMLSelectElement) so tests can
- * set the value and dispatch a change event.
- */
-class DropdownComponent {
-	selectEl: HTMLSelectElement;
-	_onChange?: (value: string) => void;
-
-	constructor() {
-		this.selectEl = document.createElement("select");
-		this.selectEl.addEventListener("change", () => {
-			this._onChange?.(this.selectEl.value);
-		});
-	}
-
-	addOption = vi.fn((value: string, display: string) => {
-		const opt = document.createElement("option");
-		opt.value = value;
-		opt.textContent = display;
-		this.selectEl.appendChild(opt);
-		return this;
-	});
-	setValue = vi.fn((v: string) => {
-		this.selectEl.value = v;
-		return this;
-	});
-	onChange = vi.fn((cb: (value: string) => void) => {
-		this._onChange = cb;
-		return this;
-	});
-}
-
-/**
- * AbstractInputSuggest — minimal stub mirroring Obsidian's input-suggest base.
- * Concrete subclasses implement getSuggestions / renderSuggestion /
- * selectSuggestion; tests drive them directly. `open`/`close` are no-op spies.
- */
-export abstract class AbstractInputSuggest<T> {
-	app: App;
-	limit = 100;
-	protected textInputEl: HTMLInputElement | HTMLDivElement;
-
-	constructor(app: App, textInputEl: HTMLInputElement | HTMLDivElement) {
-		this.app = app;
-		this.textInputEl = textInputEl;
-	}
-
-	protected abstract getSuggestions(query: string): T[] | Promise<T[]>;
-	abstract renderSuggestion(value: T, el: HTMLElement): void;
-	abstract selectSuggestion(value: T, evt?: MouseEvent | KeyboardEvent): void;
-
-	setValue = vi.fn((value: string) => {
-		if (this.textInputEl instanceof HTMLInputElement) this.textInputEl.value = value;
-	});
-	getValue = vi.fn((): string =>
-		this.textInputEl instanceof HTMLInputElement ? this.textInputEl.value : "",
-	);
-	onSelect = vi.fn(() => this);
-	open = vi.fn();
-	close = vi.fn();
 }
 
 // --- Views ---

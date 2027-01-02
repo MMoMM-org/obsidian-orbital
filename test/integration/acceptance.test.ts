@@ -24,7 +24,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { App, WorkspaceLeaf, Notice, Platform, Keymap } from "../__mocks__/obsidian";
-import { newPlugin } from "../helpers/real";
+import { newPlugin, realApp } from "../helpers/real";
 import { VIEW_TYPE } from "view/OrbitalView";
 import type { DanglingDeps } from "view/OrbitalView";
 import { DEFAULT_SETTINGS } from "types/index";
@@ -1545,16 +1545,11 @@ describe("AC6 — Settings", () => {
 		await plugin.onload();
 
 		const { SettingsTab } = await import("settings/SettingsTab");
-		const { augmentEl } = await import("../__mocks__/obsidian");
-
-		const tab = new SettingsTab(app as unknown as ConstructorParameters<typeof SettingsTab>[0], plugin as unknown as ConstructorParameters<typeof SettingsTab>[1]);
-		const containerEl = augmentEl(document.createElement("div"));
-		(tab as unknown as { containerEl: HTMLElement }).containerEl = containerEl;
-		tab.display();
-
-		const settingNames = Array.from(containerEl.querySelectorAll("[data-setting-name]")).map(
-			(el) => el.getAttribute("data-setting-name"),
-		);
+		const tab = new SettingsTab(realApp(app), plugin);
+		const settingNames = tab
+			.getSettingDefinitions()
+			.flatMap((item) => ("items" in item ? (item.items ?? []) : [item]))
+			.map((item) => ("name" in item ? item.name : undefined));
 
 		// Check all required setting names are present
 		expect(settingNames).toContain("Recent notes list length");
@@ -1581,22 +1576,8 @@ describe("AC6 — Settings", () => {
 		await plugin.onload();
 
 		const { SettingsTab } = await import("settings/SettingsTab");
-		const { augmentEl } = await import("../__mocks__/obsidian");
-
-		const tab = new SettingsTab(app as unknown as ConstructorParameters<typeof SettingsTab>[0], plugin as unknown as ConstructorParameters<typeof SettingsTab>[1]);
-		const containerEl = augmentEl(document.createElement("div"));
-		(tab as unknown as { containerEl: HTMLElement }).containerEl = containerEl;
-		tab.display();
-
-		// Find the "Recent notes list length" text input and simulate a value change
-		const settingEl = containerEl.querySelector("[data-setting-name='Recent notes list length']") as HTMLElement;
-		expect(settingEl).not.toBeNull();
-		const input = settingEl.querySelector("input") as HTMLInputElement;
-		expect(input).not.toBeNull();
-
-		input.value = "42";
-		input.dispatchEvent(new Event("input"));
-		await tick(10);
+		const tab = new SettingsTab(realApp(app), plugin);
+		await tab.setControlValue("recentListLength", 42);
 
 		// Setting persisted
 		expect(plugin.settings.recentListLength).toBe(42);
