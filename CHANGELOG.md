@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/MMoMM-org/obsidian-orbital/compare/1.4.0...1.4.1) (2027-01-02)
+
+### Bug Fixes
+
+* apply a changed refresh debounce without a reload ([#98](https://github.com/MMoMM-org/obsidian-orbital/issues/98)) ([b0a3562](https://github.com/MMoMM-org/obsidian-orbital/commit/b0a3562ccd12e8ba5d80bcea73606d90607436ec))
+
 ## [1.4.0](https://github.com/MMoMM-org/obsidian-orbital/compare/1.3.6...1.4.0) (2027-01-02)
 
 ### Features
