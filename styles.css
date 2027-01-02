@@ -4,15 +4,35 @@
  * `--text-accent`, `--font-small`, `--font-semibold`).
  */
 
-.orbital-settings {
-	padding: 0 16px;
+/* The header is the first row of the group without a heading. To keep it out of the
+   frame that Obsidian draws around a group, the rows below it carry that frame. */
+.orbital-settings > .setting-group:first-child > .setting-items {
+	background-color: transparent;
+	border: none;
 }
 
-.orbital-settings-header {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	padding: 12px 0 14px 0;
+.orbital-settings .setting-items > .orbital-settings-header {
+	padding: 0 0 var(--size-4-4);
+}
+
+.orbital-settings .orbital-settings-header ~ .setting-item {
+	background-color: var(--setting-items-background);
+	border: 0 solid var(--setting-items-border-color);
+	border-inline-width: var(--setting-items-border-width);
+}
+
+.orbital-settings .orbital-settings-header + .setting-item {
+	border-top-width: var(--setting-items-border-width);
+	border-start-start-radius: var(--setting-items-radius);
+	border-start-end-radius: var(--setting-items-radius);
+}
+
+.orbital-settings .orbital-settings-header + .setting-item::before {
+	content: none;
+}
+
+.orbital-settings .orbital-settings-header ~ .setting-item:last-child {
+	border-bottom-width: var(--setting-items-border-width);
 }
 
 .orbital-header-text {
@@ -46,11 +66,6 @@
 	margin: 4px 0 0 0;
 	font-size: var(--font-small);
 	color: var(--text-muted);
-}
-
-.orbital-settings .setting-item-description {
-	color: var(--text-muted);
-	font-size: var(--font-small);
 }
 
 /* ── Tab bar ────────────────────────────────────────────────────────────────
