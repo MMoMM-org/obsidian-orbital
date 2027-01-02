@@ -72,6 +72,21 @@ async function openPane(tools, { note, tab }) {
 	await waitFor('/\\d words[^]*\\d\\/\\d/.test(document.querySelector(".status-bar").innerText)');
 }
 
+const NOTE = { selector: ".markdown-reading-view .markdown-preview-sizer" };
+
+/** Opens a note in reading view and waits until it shows the backlinks of this many notes. */
+async function readNote({ run, waitFor }, path, { within, sources }) {
+	// The notes have their title as a heading. And Obsidian keeps room below the last line,
+	// which grows with the window, so the image would always be cut off.
+	await run(`app.vault.setConfig("showInlineTitle", false);
+		document.head.createEl("style", { text: "${NOTE.selector} { min-height: 0 !important; padding: 24px !important; }" });
+		true`);
+	await run(`app.workspace.getMostRecentLeaf().openFile(app.vault.getFileByPath(${JSON.stringify(path)}), { state: { mode: "preview" } }).then(() => true)`);
+	// The lines around the links come a moment after the names of the notes.
+	const groups = `[...document.querySelectorAll("${NOTE.selector} ${within} .orbital-backlink-group")]`;
+	await waitFor(`${groups}.length === ${sources} && ${groups}.every((group) => group.querySelector(".orbital-backlink-match"))`);
+}
+
 /** Opens the Dangling links tab, grouped by "target" or "source". */
 async function openDangling(tools, grouping) {
 	const { run, waitFor } = tools;
@@ -167,6 +182,30 @@ export default {
 				}
 				await openPane(tools, { note: "Bidirectional Links.md", tab: "recent" });
 				await tools.waitFor('document.querySelectorAll(".orbital-recent-row").length === 10');
+			},
+		},
+
+		// --- Backlinks in a note ---
+		{
+			name: "orbital-innote-backlinks",
+			region: NOTE,
+			width: 1150,
+			scene: async (tools) => {
+				// The notes of the test vault with a block are full of instructions for testers.
+				await tools.run(`app.vault.append(app.vault.getFileByPath("Knowledge Management.md"),
+					"\\n## Linked from\\n\\n\`\`\`orbital-backlinks\\ndisplay: context\\n\`\`\`\\n").then(() => true)`);
+				await startWithAllLinks(tools);
+				await readNote(tools, "Knowledge Management.md", { within: ".block-language-orbital-backlinks", sources: 3 });
+			},
+		},
+		{
+			name: "orbital-backlinks-footer",
+			region: NOTE,
+			width: 1150,
+			scene: async (tools) => {
+				await startWithAllLinks(tools);
+				await tools.run("app.plugins.plugins.orbital.settings.backlinkFooterEnabled = true; true");
+				await readNote(tools, "Concepts/Atomic Notes.md", { within: ".orbital-backlink-footer", sources: 4 });
 			},
 		},
 
