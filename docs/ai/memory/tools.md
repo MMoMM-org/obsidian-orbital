@@ -21,9 +21,6 @@
 `"include": ["src/**/*.ts"]`, so `npm run build` never sees it. Changes there are
 only validated by actually running the suite.
 
-**`npm run test:coverage` is broken** — `@vitest/coverage-v8` has never been in
-`package.json`, though CLAUDE.md lists the command. Tracked separately.
-
 ## Coverage: reading the report
 
 `npm run test:coverage` needs `@vitest/coverage-v8`, whose version must track
@@ -50,7 +47,7 @@ How to use them: `docs/development.md`; rules: `test/CLAUDE.md`.
 
 - `test:live` (`test/live/`) is something else and older.
 - `tsconfig.test.json` needs `moduleResolution: bundler` for the types of
-  `obsidian-e2e/vitest`. It still reports errors in older tests; no script runs it.
+  `obsidian-e2e/vitest`. `npm run typecheck` runs it (#92, #93).
 - In a new vault Orbital starts before Obsidian has resolved all links, and the order of
   `unresolvedLinks` differs per start. `startWithAllLinks()` in `shots.mjs` handles both.
 - Set the width of the right sidebar before `expand()`: the animation overwrites it.

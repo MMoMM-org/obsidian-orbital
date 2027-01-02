@@ -58,7 +58,7 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
      images that really changed.
   5. Success: [ ] Images show header, order and all sections, with nothing cut off `[ref: PRD/AC-2.1]`
 
-- [ ] **T2.3 Documentation** `[activity: documentation]` `[model: routine]`
+- [x] **T2.3 Documentation** `[activity: documentation]` `[model: routine]`
 
   1. Prime: Read `docs/settings-reference.md`, `docs/configuration.md`, `docs/troubleshooting.md`.
   2. Test: each statement about a number field, the folder and the search matches the page.
@@ -69,7 +69,7 @@ After this phase the page is checked in a real Obsidian, and docs and images mat
        the decision (`decisions.md`), live findings about the settings API (`tools.md`), and
        remove what is long merged from `context.md`
   4. Validate: links work; no mention of `display()` or `FolderSuggest` outside old specs.
-  5. Success: [ ] Docs describe the new behaviour `[ref: PRD/Constraints]`
+  5. Success: [x] Docs describe the new behaviour `[ref: PRD/Constraints]`
 
 - [ ] **T2.4 Final Validation** `[activity: validate]`
 
