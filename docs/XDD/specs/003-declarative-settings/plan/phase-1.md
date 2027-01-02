@@ -1,6 +1,6 @@
 ---
 title: "Phase 1: The declarative page"
-status: in_progress
+status: completed
 version: "1.0"
 phase: 1
 ---
@@ -53,7 +53,7 @@ unit tests pass.
      - [x] Header is excluded from the search; order is right `[ref: PRD/AC-1.3, AC-2.1]`
      - [x] Number rules and folder control `[ref: PRD/AC-4.1, AC-4.2, AC-5.1]`
 
-- [ ] **T1.2 The values (`SettingsTab`)** `[activity: frontend-ui]`
+- [x] **T1.2 The values (`SettingsTab`)** `[activity: frontend-ui]`
 
   1. Prime: Read `[ref: SDD/Application Data Models]`, `[ref: SDD/Integration Points]`,
      `[ref: SDD/Error Handling]`, and the two tests AC6.1 and AC6.2 in
@@ -76,9 +76,9 @@ unit tests pass.
   4. Validate: all unit tests pass; types check; lint no longer reports
      `prefer-setting-definitions`.
   5. Success:
-     - [ ] Stored data is read and written in the old format `[ref: PRD/AC-3.1, AC-3.2, AC-3.5, AC-5.2]`
-     - [ ] Immediate effects as before `[ref: PRD/AC-3.3, AC-3.4]`
-     - [ ] Icon `[ref: PRD/AC-6.1]`
+     - [x] Stored data is read and written in the old format `[ref: PRD/AC-3.1, AC-3.2, AC-3.5, AC-5.2]`
+     - [x] Immediate effects as before `[ref: PRD/AC-3.3, AC-3.4]`
+     - [x] Icon `[ref: PRD/AC-6.1]`
 
 - [x] **T1.3 Header without the seal** `[activity: frontend-ui]` `[parallel: true]` `[model: routine]`
 
@@ -90,7 +90,7 @@ unit tests pass.
   4. Validate: unit tests pass; lint clean.
   5. Success: [x] Nothing in `src/`, `styles.css` or `test/` mentions a hanko `[ref: SDD/Directory Map]`
 
-- [ ] **T1.4 Phase Validation** `[activity: validate]`
+- [x] **T1.4 Phase Validation** `[activity: validate]`
 
   - `npm run build`, `npm run typecheck`, `npm test` and `npm run lint` pass, lint with 0
     problems. Coverage of `src/settings/` is at least 90 % of statements
