@@ -31,3 +31,8 @@ and should be confirmed against the source code.
 | `contextTabCollapse` | `boolean` | `false` | Context tab: when true, source groups start folded. |
 | `debugLogging` | `boolean` | `false` | When true, Orbital emits verbose [Orbital] console.debug traces for diagnostics. |
 | `recentFiles` | `{ path: string; basename: string }[]` | `[]` | Internal persisted state: the most-recently-visited notes list. Not user-configurable. |
+
+In **Settings → Orbital**, `secondHopCap` and `recentListLength` take whole numbers from
+1, and `refreshDebounceMs` takes whole numbers from 0. `newNoteFolder` is chosen with
+Obsidian's folder picker. The settings can also be found with the search in Obsidian's
+settings; see the [Settings Reference](settings-reference.md).

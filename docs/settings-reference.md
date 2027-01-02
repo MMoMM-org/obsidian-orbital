@@ -5,6 +5,14 @@ A deep reference for every Orbital setting, grouped exactly as they appear in
 [Configuration](configuration.md); this page adds the effect of each setting and
 when you'd want to change it.
 
+You can also find each setting with the search in Obsidian's own settings. It looks at
+names and descriptions. A few extra words work too: "ignore" or "hide" for the two
+exclusion patterns, and "history" for **Recent notes list length**.
+
+Number fields take whole numbers. A number is saved when you leave the field. A number
+that is not allowed shows a message and is not saved. If you empty the field, it gets
+the default.
+
 ## General
 
 These settings appear at the top of the settings tab, above the first heading.
@@ -84,7 +92,7 @@ note's backlinks with surrounding context. See the
 
 ### Second-hop cap
 
-- **Type:** number
+- **Type:** number — whole number, 1 or higher
 - **Default:** 50
 - **Effect:** the maximum number of second-hop links displayed. Beyond the cap the list
   is truncated.
@@ -166,11 +174,12 @@ source. The third turns on the automatic footer. See the
 
 ### New note folder
 
-- **Type:** text (folder path) with folder autocomplete
+- **Type:** folder picker (Obsidian's own), with a button to clear it
 - **Default:** empty
 - **Effect:** the folder where the **Create note** action places new notes. Empty uses
-  Obsidian's default location for new notes. Start typing to pick an existing vault
-  folder from the suggestion dropdown, or type a path freely.
+  Obsidian's default location for new notes. Start typing to search the vault's
+  folders and pick one. For a folder that does not exist yet, the picker offers to
+  create it.
 - **When to change:** set it to route created notes into a specific folder (e.g.
   `Notes/`).
 
@@ -178,7 +187,7 @@ source. The third turns on the automatic footer. See the
 
 ### Recent notes list length
 
-- **Type:** number
+- **Type:** number — whole number, 1 or higher
 - **Default:** 20
 - **Effect:** how many recently visited notes the Recent notes tab shows.
 - **When to change:** raise it for a longer history; lower it for a shorter list.
@@ -189,7 +198,7 @@ source. The third turns on the automatic footer. See the
 
 ### Refresh debounce (ms)
 
-- **Type:** number (milliseconds)
+- **Type:** number (milliseconds) — whole number, 0 or higher
 - **Default:** 300
 - **Effect:** the delay before the Relations tab refreshes after a file change.
   Debouncing prevents flicker when you switch notes rapidly.

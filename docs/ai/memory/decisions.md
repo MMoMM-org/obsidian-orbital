@@ -118,3 +118,12 @@ consumer was built against, and re-run the checks that actually exercise it:
 `npm run lint` covers browserslist (via the stylelint browser-features rule), and
 handlebars sits in the release-notes path — see the `generateNotes` recipe in
 troubleshooting.md.
+
+## Settings page: declarative only, no `display()` fallback
+
+Decided 2026-11-27 (#38, spec 003). The page is data returned by
+`getSettingDefinitions()`, so Obsidian draws it and lists it in its settings search.
+`minAppVersion` is 1.13.0, and there is no `display()` for older versions and no mixed
+approach. The folder field is Obsidian's `folder` control, which replaced the own
+`FolderSuggest`. Details and the other choices: ADR-1 to ADR-5 in
+`docs/XDD/specs/003-declarative-settings/solution.md`.

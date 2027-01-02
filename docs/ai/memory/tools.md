@@ -54,3 +54,16 @@ How to use them: `docs/development.md`; rules: `test/CLAUDE.md`.
 - In a new vault Orbital starts before Obsidian has resolved all links, and the order of
   `unresolvedLinks` differs per start. `startWithAllLinks()` in `shots.mjs` handles both.
 - Set the width of the right sidebar before `expand()`: the animation overwrites it.
+
+## Declarative settings in a real Obsidian (1.16.2, #38)
+
+- A number is stored when the field is left or confirmed, not while typing. A live test
+  that types a number must leave the field.
+- Each group is a `.setting-group` with its heading inside. Rows without a group share
+  the first one.
+- A `render` callback must return a cleanup function or nothing. Obsidian catches the
+  error otherwise and only writes it to the console, so `runtimeErrors()` stays empty:
+  check `dev.consoleMessages()`.
+- The text in the settings search survives closing the settings.
+- Obsidian's CSS hides the icons of community plugins in the list of settings pages.
+  `SettingTab.icon` shows at the hits of the settings search.
