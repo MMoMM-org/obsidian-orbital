@@ -11,6 +11,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { App, TFile, TFolder, augmentEl } from "../__mocks__/obsidian";
+import { realApp, realFolder } from "../helpers/real";
 import { FolderSuggest } from "settings/FolderSuggest";
 
 // ---------------------------------------------------------------------------
@@ -38,7 +39,7 @@ function makeSuggest(loadedFiles: (TFile | TFolder)[]): {
 	const app = new App();
 	vi.mocked(app.vault.getAllLoadedFiles).mockReturnValue(loadedFiles);
 	const input = document.createElement("input");
-	const suggest = new FolderSuggest(app, input);
+	const suggest = new FolderSuggest(realApp(app), input);
 	return { suggest, input };
 }
 
@@ -65,7 +66,7 @@ describe("FolderSuggest — getSuggestions", () => {
 
 		const result = suggestions(suggest, "notes");
 		expect(result).toHaveLength(1);
-		expect(result[0].path).toBe("Notes");
+		expect(result[0]?.path).toBe("Notes");
 	});
 
 	it("returns all folders for an empty query", () => {
@@ -84,7 +85,7 @@ describe("FolderSuggest — selectSuggestion", () => {
 		const onInput = vi.fn();
 		input.addEventListener("input", onInput);
 
-		suggest.selectSuggestion(makeFolder("Notes/Daily"));
+		suggest.selectSuggestion(realFolder(makeFolder("Notes/Daily")));
 
 		expect(input.value).toBe("Notes/Daily");
 		expect(onInput).toHaveBeenCalledTimes(1);
@@ -92,7 +93,7 @@ describe("FolderSuggest — selectSuggestion", () => {
 
 	it("closes the popover after selection", () => {
 		const { suggest } = makeSuggest([]);
-		suggest.selectSuggestion(makeFolder("Notes"));
+		suggest.selectSuggestion(realFolder(makeFolder("Notes")));
 		expect(suggest.close).toHaveBeenCalled();
 	});
 });
@@ -101,14 +102,14 @@ describe("FolderSuggest — renderSuggestion", () => {
 	it("renders the folder path", () => {
 		const { suggest } = makeSuggest([]);
 		const el = augmentEl(document.createElement("div"));
-		suggest.renderSuggestion(makeFolder("Notes/Daily"), el);
+		suggest.renderSuggestion(realFolder(makeFolder("Notes/Daily")), el);
 		expect(el.textContent).toBe("Notes/Daily");
 	});
 
 	it("renders the vault root (empty path) as '/'", () => {
 		const { suggest } = makeSuggest([]);
 		const el = augmentEl(document.createElement("div"));
-		suggest.renderSuggestion(makeFolder(""), el);
+		suggest.renderSuggestion(realFolder(makeFolder("")), el);
 		expect(el.textContent).toBe("/");
 	});
 });

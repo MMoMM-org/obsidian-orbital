@@ -17,6 +17,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type { Mock } from "vitest";
 import { App, Keymap, Notice, Platform, augmentEl } from "../../__mocks__/obsidian";
 import { RecentPanel } from "view/panels/RecentPanel";
 import type { RecentPanelDeps, RecentPanelApp } from "view/panels/RecentPanel";
@@ -33,9 +34,9 @@ function makeContainer(): HTMLElement {
 type FakeStore = {
 	entries: RecentFileEntry[];
 	list: () => readonly RecentFileEntry[];
-	removeOne: ReturnType<typeof vi.fn>;
-	clear: ReturnType<typeof vi.fn>;
-	delete: ReturnType<typeof vi.fn>;
+	removeOne: Mock<RecentPanelDeps["store"]["removeOne"]>;
+	clear: Mock<RecentPanelDeps["store"]["clear"]>;
+	delete: Mock<RecentPanelDeps["store"]["delete"]>;
 };
 
 function makeFakeStore(entries: RecentFileEntry[] = []): FakeStore {
@@ -56,8 +57,8 @@ function makeFakeStore(entries: RecentFileEntry[] = []): FakeStore {
 }
 
 type FakeDragHelper = {
-	onDragStart: ReturnType<typeof vi.fn>;
-	insertAtCursor: ReturnType<typeof vi.fn>;
+	onDragStart: Mock<RecentPanelDeps["dragHelper"]["onDragStart"]>;
+	insertAtCursor: Mock<RecentPanelDeps["dragHelper"]["insertAtCursor"]>;
 };
 
 function makeFakeDragHelper(): FakeDragHelper {
@@ -101,7 +102,7 @@ function makeDeps(opts: MakeDepsOptions = {}): RecentPanelDeps & {
 		store,
 		app: appInstance as unknown as RecentPanelApp,
 		dragHelper,
-		registerDomEvent,
+		registerDomEvent: registerDomEvent as RecentPanelDeps["registerDomEvent"],
 	};
 
 	return { ...deps, appInstance, store, dragHelper };

@@ -5,13 +5,14 @@ import {
 	createMockCachedMetadata,
 	type CachedMetadata,
 } from "../__mocks__/obsidian";
+import { realFile } from "../helpers/real";
 
 // Helper: build a MetadataCache stub whose getFileCache returns the given cache.
 function makeCache(cached: CachedMetadata | null) {
 	return {
 		getFileCache: vi.fn(() => cached),
 		on: vi.fn(),
-	};
+	} as unknown as Parameters<ExclusionMatcher["isExcluded"]>[1];
 }
 
 // ---------------------------------------------------------------------------
@@ -21,19 +22,19 @@ describe("ExclusionMatcher — path patterns", () => {
 	it("excludes a file whose path matches a valid regex pattern", () => {
 		const matcher = new ExclusionMatcher(["^daily/"], []);
 		const file = createMockTFile({ path: "daily/2024-01-01.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(true);
 	});
 
 	it("does not exclude a file whose path does not match any pattern", () => {
 		const matcher = new ExclusionMatcher(["^daily/"], []);
 		const file = createMockTFile({ path: "notes/idea.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(false);
 	});
 
 	it("matches using full regex semantics (anchors, groups)", () => {
 		const matcher = new ExclusionMatcher(["(private|secret)/"], []);
 		const file = createMockTFile({ path: "secret/plan.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(true);
 	});
 
 	it("treats an invalid regex pattern as no-match without throwing", () => {
@@ -41,20 +42,20 @@ describe("ExclusionMatcher — path patterns", () => {
 		const file = createMockTFile({ path: "[invalid(.md" });
 		// Even a path that looks like the broken pattern must not throw and must
 		// not match (because the regex itself was invalid).
-		expect(() => matcher.isExcluded(file, makeCache(null))).not.toThrow();
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(false);
+		expect(() => matcher.isExcluded(realFile(file), makeCache(null))).not.toThrow();
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(false);
 	});
 
 	it("skips an invalid regex and still matches a valid pattern in the same list", () => {
 		const matcher = new ExclusionMatcher(["[invalid(", "^daily/"], []);
 		const file = createMockTFile({ path: "daily/2024-01-01.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(true);
 	});
 
 	it("excludes nothing when path patterns array is empty", () => {
 		const matcher = new ExclusionMatcher([], []);
 		const file = createMockTFile({ path: "anything.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(false);
 	});
 });
 
@@ -68,7 +69,7 @@ describe("ExclusionMatcher — tag patterns (string[] frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["private", "work"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(true);
 	});
 
 	it("does not exclude when no tag matches", () => {
@@ -77,7 +78,7 @@ describe("ExclusionMatcher — tag patterns (string[] frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["public", "work"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 
 	it("matches tag pattern as regex against individual tags (not joined blob)", () => {
@@ -88,7 +89,7 @@ describe("ExclusionMatcher — tag patterns (string[] frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["private"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(true);
 	});
 
 	it("does not match when the pattern only appears in the join boundary, not per-tag", () => {
@@ -100,7 +101,7 @@ describe("ExclusionMatcher — tag patterns (string[] frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["work", "secret"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 });
 
@@ -114,7 +115,7 @@ describe("ExclusionMatcher — tag patterns (string frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: "private" },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(true);
 	});
 
 	it("does not exclude when a single string tag does not match", () => {
@@ -123,7 +124,7 @@ describe("ExclusionMatcher — tag patterns (string frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: "public" },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 });
 
@@ -134,21 +135,21 @@ describe("ExclusionMatcher — tag patterns (missing frontmatter)", () => {
 	it("does not exclude when getFileCache returns null", () => {
 		const matcher = new ExclusionMatcher([], ["private"]);
 		const file = createMockTFile({ path: "note.md" });
-		expect(matcher.isExcluded(file, makeCache(null))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(null))).toBe(false);
 	});
 
 	it("does not exclude when frontmatter is missing", () => {
 		const matcher = new ExclusionMatcher([], ["private"]);
 		const file = createMockTFile({ path: "note.md" });
 		const cached: CachedMetadata = { tags: [] };
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 
 	it("does not exclude when frontmatter.tags is undefined", () => {
 		const matcher = new ExclusionMatcher([], ["private"]);
 		const file = createMockTFile({ path: "note.md" });
 		const cached = createMockCachedMetadata({ frontmatter: {} });
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 
 	it("excludes nothing when tag patterns array is empty", () => {
@@ -157,7 +158,7 @@ describe("ExclusionMatcher — tag patterns (missing frontmatter)", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["private"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 });
 
@@ -171,8 +172,8 @@ describe("ExclusionMatcher — invalid tag regex", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["[bad("] },
 		});
-		expect(() => matcher.isExcluded(file, makeCache(cached))).not.toThrow();
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(() => matcher.isExcluded(realFile(file), makeCache(cached))).not.toThrow();
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 });
 
@@ -184,7 +185,7 @@ describe("ExclusionMatcher — combined path and tag patterns", () => {
 		const matcher = new ExclusionMatcher(["^daily/"], ["private"]);
 		const file = createMockTFile({ path: "daily/log.md" });
 		const cached = createMockCachedMetadata({ frontmatter: {} });
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(true);
 	});
 
 	it("excludes when tag matches even if path does not match", () => {
@@ -193,7 +194,7 @@ describe("ExclusionMatcher — combined path and tag patterns", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["private"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(true);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(true);
 	});
 
 	it("does not exclude when neither path nor tag matches", () => {
@@ -202,6 +203,6 @@ describe("ExclusionMatcher — combined path and tag patterns", () => {
 		const cached = createMockCachedMetadata({
 			frontmatter: { tags: ["public"] },
 		});
-		expect(matcher.isExcluded(file, makeCache(cached))).toBe(false);
+		expect(matcher.isExcluded(realFile(file), makeCache(cached))).toBe(false);
 	});
 });

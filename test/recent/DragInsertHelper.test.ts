@@ -12,6 +12,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { Mock } from "vitest";
 import { DragInsertHelper } from "recent/DragInsertHelper";
 import type { DragInsertHelperDeps, DragManagerShape } from "recent/DragInsertHelper";
 import { TFile, MarkdownView, WorkspaceLeaf } from "obsidian";
@@ -45,8 +46,8 @@ function makeMarkdownView(): MarkdownView {
 const SENTINEL_DRAG_DATA = { __sentinel: "drag-data" } as const;
 
 type MockDragManager = {
-	dragFile: ReturnType<typeof vi.fn>;
-	onDragStart: ReturnType<typeof vi.fn>;
+	dragFile: Mock<DragManagerShape["dragFile"]>;
+	onDragStart: Mock<DragManagerShape["onDragStart"]>;
 };
 
 function makeDragManager(): MockDragManager {

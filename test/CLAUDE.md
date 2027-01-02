@@ -18,6 +18,10 @@
 - The mock fires real DOM events for `Setting` + UI primitives (Text, Toggle,
   Button, Dropdown). Tests can dispatch clicks/inputs against `inputEl`,
   `toggleEl`, `buttonEl`, `selectEl`.
+- TypeScript checks the tests against the real `obsidian.d.ts`, not the mock. Pass a
+  mock object to code from `src/` with `realApp()`, `realLeaf()`, … from
+  `helpers/real.ts`, and build the plugin with `newPlugin()`. vitest does not check
+  types: run `npm run typecheck`.
 - Reset between tests: `Notice._reset()` to clear notice instances.
 - Lifecycle cleanup: assert plugin cleanup with `plugin._runCleanup()`.
 

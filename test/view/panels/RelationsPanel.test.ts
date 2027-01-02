@@ -153,7 +153,7 @@ function makeDeps(opts: MakeDepsOptions = {}): RelationsPanelDeps & {
 			collapsedState.length = 0;
 			collapsedState.push(...keys);
 		},
-		registerDomEvent,
+		registerDomEvent: registerDomEvent as RelationsPanelDeps["registerDomEvent"],
 	};
 
 	return { ...deps, appInstance, collapsedState, onManageFn, mentionsMock, requestRefreshFn };

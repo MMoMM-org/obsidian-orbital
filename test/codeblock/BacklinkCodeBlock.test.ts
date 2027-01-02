@@ -18,6 +18,7 @@ import {
 	getAllTags,
 	createMockTFile,
 } from "../__mocks__/obsidian";
+import { newPlugin, realApp, runCleanup } from "../helpers/real";
 import type {
 	TFile,
 	CachedMetadata,
@@ -157,7 +158,7 @@ function setup(opts: SetupOptions = {}): {
 	const settings: OrbitalSettings = { ...DEFAULT_SETTINGS, ...opts.settings };
 	const deps: BacklinkDeps = {
 		index,
-		app,
+		app: realApp(app),
 		getSettings: () => settings,
 		isExcluded: opts.isExcluded ?? ((): boolean => false),
 	};
@@ -376,7 +377,7 @@ describe("BacklinkCodeBlock — lifecycle & live refresh", () => {
 
 			vi.mocked(app.vault.getFileByPath).mockClear();
 			eventHandler(app.metadataCache.on, "changed")();
-			block._runCleanup();
+			runCleanup(block);
 			vi.advanceTimersByTime(1000);
 
 			expect(app.vault.getFileByPath).not.toHaveBeenCalled();
@@ -650,9 +651,7 @@ describe("BacklinkCodeBlock — plugin registration", () => {
 	it("registers an 'orbital-backlinks' processor that mounts a BacklinkCodeBlock", async () => {
 		const app = new App();
 		const { default: OrbitalPlugin } = await import("main");
-		const plugin = new OrbitalPlugin(
-			app as unknown as Parameters<typeof OrbitalPlugin>[0],
-		);
+		const plugin = newPlugin(OrbitalPlugin, app);
 		await plugin.onload();
 
 		const entry = vi

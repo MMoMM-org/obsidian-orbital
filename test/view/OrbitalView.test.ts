@@ -32,6 +32,7 @@ import {
 	TFolder,
 	installObsidianInstanceOf,
 } from "../__mocks__/obsidian";
+import { realLeaf } from "../helpers/real";
 import { OrbitalView, VIEW_TYPE } from "view/OrbitalView";
 import type { RelationsDeps, DanglingDeps, RecentDeps } from "view/OrbitalView";
 import type { RelationsPanelApp } from "view/panels/RelationsPanel";
@@ -67,6 +68,8 @@ function makeInitialState(overrides?: Partial<OrbitalViewState>): OrbitalViewSta
 		danglingScope: "vault",
 		danglingGrouping: "target",
 		collapsedSections: [],
+		activeDanglingFilter: null,
+		danglingSearchQuery: "",
 		...overrides,
 	};
 }
@@ -81,24 +84,24 @@ describe("OrbitalView identity", () => {
 	});
 
 	it("getViewType() returns 'orbital'", () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		expect(view.getViewType()).toBe("orbital");
 	});
 
 	it("getDisplayText() returns 'Orbit'", () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		expect(view.getDisplayText()).toBe("Orbital");
 	});
 
 	it("getIcon() returns a non-empty string", () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		expect(view.getIcon().length).toBeGreaterThan(0);
 	});
 });
 
 describe("OrbitalView TabBar rendering", () => {
 	it("renders a role='tablist' container", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const tablist = view.contentEl.querySelector("[role='tablist']");
@@ -106,7 +109,7 @@ describe("OrbitalView TabBar rendering", () => {
 	});
 
 	it("renders exactly four role='tab' buttons", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const tabs = view.contentEl.querySelectorAll("[role='tab']");
@@ -114,7 +117,7 @@ describe("OrbitalView TabBar rendering", () => {
 	});
 
 	it("exactly one tab has aria-selected='true' initially", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const selected = view.contentEl.querySelectorAll("[role='tab'][aria-selected='true']");
@@ -122,7 +125,7 @@ describe("OrbitalView TabBar rendering", () => {
 	});
 
 	it("the 'context' tab is selected by default", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const selected = view.contentEl.querySelector("[role='tab'][aria-selected='true']");
@@ -130,7 +133,7 @@ describe("OrbitalView TabBar rendering", () => {
 	});
 
 	it("non-active tabs have tabindex='-1'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const tabs = view.contentEl.querySelectorAll("[role='tab']");
@@ -143,7 +146,7 @@ describe("OrbitalView TabBar rendering", () => {
 	});
 
 	it("active tab has tabindex='0'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const selected = view.contentEl.querySelector("[role='tab'][aria-selected='true']");
@@ -153,7 +156,7 @@ describe("OrbitalView TabBar rendering", () => {
 
 describe("OrbitalView tab activation via click", () => {
 	it("clicking 'dangling' tab makes it aria-selected='true'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const danglingTab = view.contentEl.querySelector("[data-tab-id='dangling']") as HTMLElement;
@@ -164,7 +167,7 @@ describe("OrbitalView tab activation via click", () => {
 	});
 
 	it("clicking 'dangling' tab deselects 'relations'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const danglingTab = view.contentEl.querySelector("[data-tab-id='dangling']") as HTMLElement;
@@ -176,7 +179,7 @@ describe("OrbitalView tab activation via click", () => {
 	});
 
 	it("only one tab is selected after clicking 'recent'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const recentTab = view.contentEl.querySelector("[data-tab-id='recent']") as HTMLElement;
@@ -190,7 +193,7 @@ describe("OrbitalView tab activation via click", () => {
 
 describe("OrbitalView panel switching", () => {
 	it("only the active panel is rendered after onOpen", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const panels = view.contentEl.querySelectorAll("[role='tabpanel']");
@@ -198,7 +201,7 @@ describe("OrbitalView panel switching", () => {
 	});
 
 	it("switching tab removes the old panel and shows the new one", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const danglingTab = view.contentEl.querySelector("[data-tab-id='dangling']") as HTMLElement;
@@ -213,7 +216,7 @@ describe("OrbitalView panel switching", () => {
 	});
 
 	it("active panel has aria-labelledby referencing the active tab id", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const panel = view.contentEl.querySelector("[role='tabpanel']") as HTMLElement;
@@ -227,7 +230,7 @@ describe("OrbitalView keyboard navigation", () => {
 	}
 
 	it("ArrowRight moves selection from 'relations' to 'dangling'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const relationsTab = view.contentEl.querySelector("[data-tab-id='relations']") as HTMLElement;
@@ -239,7 +242,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("ArrowLeft wraps from the first tab ('context') to 'recent'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const contextTab = view.contentEl.querySelector("[data-tab-id='context']") as HTMLElement;
@@ -251,7 +254,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("ArrowRight wraps from 'recent' to the first tab ('context')", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		// Navigate to recent first
@@ -267,7 +270,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("Home moves focus to first tab", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const danglingTab = view.contentEl.querySelector("[data-tab-id='dangling']") as HTMLElement;
@@ -279,7 +282,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("End moves focus to last tab", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const relationsTab = view.contentEl.querySelector("[data-tab-id='relations']") as HTMLElement;
@@ -291,7 +294,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("Enter activates the focused (roving) tab", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const relationsTab = view.contentEl.querySelector("[data-tab-id='relations']") as HTMLElement;
@@ -305,7 +308,7 @@ describe("OrbitalView keyboard navigation", () => {
 	});
 
 	it("Space activates the focused (roving) tab", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const relationsTab = view.contentEl.querySelector("[data-tab-id='relations']") as HTMLElement;
@@ -321,10 +324,10 @@ describe("OrbitalView keyboard navigation", () => {
 
 describe("OrbitalView getState/setState", () => {
 	it("getState returns the initial default OrbitalViewState", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
-		const state = view.getState() as OrbitalViewState;
+		const state = view.getState() as unknown as OrbitalViewState;
 		expect(state.activeTab).toBe("context");
 		expect(state.danglingScope).toBe("vault");
 		expect(state.danglingGrouping).toBe("target");
@@ -335,7 +338,7 @@ describe("OrbitalView getState/setState", () => {
 	});
 
 	it("setState round-trips activeTab, danglingScope, danglingGrouping, collapsedSections, activeDanglingFilter", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const newState: OrbitalViewState = {
@@ -348,32 +351,32 @@ describe("OrbitalView getState/setState", () => {
 		};
 		await view.setState(newState, makeResult());
 
-		const state = view.getState() as OrbitalViewState;
+		const state = view.getState() as unknown as OrbitalViewState;
 		expect(state).toEqual(newState);
 	});
 
 	// W1: exercise the non-null branch of activeDanglingFilter merge logic
 	it("setState({ activeDanglingFilter: 'TargetA' }) persists a non-null filter", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		await view.setState({ activeDanglingFilter: "TargetA" }, makeResult());
 
-		expect((view.getState() as OrbitalViewState).activeDanglingFilter).toBe("TargetA");
+		expect((view.getState() as unknown as OrbitalViewState).activeDanglingFilter).toBe("TargetA");
 	});
 
 	it("setState({ activeDanglingFilter: 'TargetA' }) then setState({ activeDanglingFilter: null }) sets it to null (null is not swallowed)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		await view.setState({ activeDanglingFilter: "TargetA" }, makeResult());
 		await view.setState({ activeDanglingFilter: null }, makeResult());
 
-		expect((view.getState() as OrbitalViewState).activeDanglingFilter).toBeNull();
+		expect((view.getState() as unknown as OrbitalViewState).activeDanglingFilter).toBeNull();
 	});
 
 	it("setState switches the active tab in the DOM", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		await view.setState(
@@ -386,7 +389,7 @@ describe("OrbitalView getState/setState", () => {
 	});
 
 	it("setState with unknown activeTab falls back gracefully (stays on current tab)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		// Pass a state with an unknown tab — should not throw, keeps current selection
@@ -401,7 +404,7 @@ describe("OrbitalView getState/setState", () => {
 	});
 
 	it("setState called before onOpen defers correctly: tab is active after onOpen", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 
 		// Call setState before onOpen — tabBar is still null at this point
 		await view.setState(makeInitialState({ activeTab: "dangling" }), makeResult());
@@ -416,7 +419,7 @@ describe("OrbitalView getState/setState", () => {
 
 describe("OrbitalView aria-controls linkage", () => {
 	it("active tab button's aria-controls references an existing panel element", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		for (const tabId of ["context", "relations", "dangling", "recent"] as TabId[]) {
@@ -436,7 +439,7 @@ describe("OrbitalView aria-controls linkage", () => {
 
 describe("OrbitalView cleanup", () => {
 	it("onClose empties the contentEl", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 		await view.onClose();
 
@@ -444,7 +447,7 @@ describe("OrbitalView cleanup", () => {
 	});
 
 	it("registered cleanup runs via _runCleanup()", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		// _runCleanup is available from Component base
@@ -455,7 +458,7 @@ describe("OrbitalView cleanup", () => {
 	});
 
 	it("DOM event listeners are registered via register/registerDomEvent so cleanup is automatic", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 
 		// register is provided by Component mock (vi.fn)
 		const registerSpy = vi.spyOn(view, "register");
@@ -466,7 +469,7 @@ describe("OrbitalView cleanup", () => {
 	});
 
 	it("tab-button click and keydown listeners use registerDomEvent (not raw addEventListener)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		const registerDomEventSpy = vi.spyOn(view, "registerDomEvent");
 		await view.onOpen();
 
@@ -479,7 +482,7 @@ describe("OrbitalView cleanup", () => {
 	});
 
 	it("tab-button handlers are not invoked after _runCleanup()", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 
 		// Capture the actual handlers passed to registerDomEvent so we can
 		// call them directly and assert they no longer trigger state changes.
@@ -569,7 +572,7 @@ function makeRelationsDeps(opts: RelationsDepsOptions = {}): RelationsDeps & { d
 describe("OrbitalView T2.4 — Relations panel wiring", () => {
 	it("renders RelationsPanel section labels (not placeholder) when relationsDeps provided", async () => {
 		const deps = makeRelationsDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, deps);
 
 		// Set an active file via the view's own app (used for getActiveFile())
 		const viewApp = (view as unknown as { app: App }).app;
@@ -596,7 +599,7 @@ describe("OrbitalView T2.4 — Relations panel wiring", () => {
 
 	it("shows relations empty-state (not placeholder) when no active file", async () => {
 		const deps = makeRelationsDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, deps);
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
 
@@ -615,7 +618,7 @@ describe("OrbitalView T2.4 — Relations panel wiring", () => {
 			resolved: { "notes/active.md": { "notes/target.md": 1 } },
 		});
 
-		const view = new OrbitalView(makeLeaf(), undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, deps);
 		const viewApp = (view as unknown as { app: App }).app;
 
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(
@@ -651,7 +654,7 @@ describe("OrbitalView T2.4 — Relations panel wiring", () => {
 			},
 		});
 
-		view = new OrbitalView(makeLeaf(), undefined, deps);
+		view = new OrbitalView(realLeaf(makeLeaf()), undefined, deps);
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(
 			{ path: "notes/active.md" },
@@ -669,12 +672,12 @@ describe("OrbitalView T2.4 — Relations panel wiring", () => {
 
 		const selectedTab = view.contentEl.querySelector("[role='tab'][aria-selected='true']");
 		expect(selectedTab?.getAttribute("data-tab-id")).toBe("dangling");
-		expect((view.getState() as OrbitalViewState).activeDanglingFilter).toBe("MissingNote");
+		expect((view.getState() as unknown as OrbitalViewState).activeDanglingFilter).toBe("MissingNote");
 	});
 
 	it("collapse state persists through refreshActivePanel (backed by OrbitalViewState)", async () => {
 		const deps = makeRelationsDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, deps);
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(
 			{ path: "notes/active.md" },
@@ -690,7 +693,7 @@ describe("OrbitalView T2.4 — Relations panel wiring", () => {
 		outgoingHeader.click();
 
 		// Confirm collapse is reflected in getState()
-		const stateAfter = view.getState() as OrbitalViewState;
+		const stateAfter = view.getState() as unknown as OrbitalViewState;
 		expect(stateAfter.collapsedSections).toContain("outgoing");
 
 		// Re-render — collapse must survive
@@ -735,6 +738,9 @@ function makeDanglingDeps(unresolved: Record<string, Record<string, number>> = {
 	const MockNotePicker = vi.fn().mockImplementation(function () {
 		return { pickNote: vi.fn(async () => null) };
 	});
+	const MockRenameTargetPicker = vi.fn().mockImplementation(function () {
+		return { pick: vi.fn(async () => null) };
+	});
 	const mockCreateNote = vi.fn(async () => ({
 		file: { path: "New Note.md" },
 		existed: false,
@@ -748,6 +754,7 @@ function makeDanglingDeps(unresolved: Record<string, Record<string, number>> = {
 		ConfirmRewriteModal: MockConfirmRewriteModal as unknown as DanglingDeps["ConfirmRewriteModal"],
 		folderPicker: MockFolderPicker as unknown as DanglingDeps["folderPicker"],
 		notePicker: MockNotePicker as unknown as DanglingDeps["notePicker"],
+		renameTargetPicker: MockRenameTargetPicker as unknown as DanglingDeps["renameTargetPicker"],
 		createNote: mockCreateNote as unknown as DanglingDeps["createNote"],
 	};
 }
@@ -755,7 +762,7 @@ function makeDanglingDeps(unresolved: Record<string, Record<string, number>> = {
 describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 	it("renders DanglingPanel empty state (not placeholder) when danglingDeps provided and dangling tab selected", async () => {
 		const deps = makeDanglingDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 
 		// Set active file with a parent folder
 		const viewApp = (view as unknown as { app: App }).app;
@@ -785,7 +792,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 
 	it("getScope returns 'vault' initially and setScope persists via state", async () => {
 		const deps = makeDanglingDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
@@ -817,7 +824,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 			...deps,
 			getSettings: () => ({ ...DEFAULT_SETTINGS, danglingDefaultScope: "folder" }),
 		};
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, depsWithFolderScope);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, depsWithFolderScope);
 
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
@@ -840,7 +847,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 
 	it("getGrouping returns the settings default initially and setGrouping round-trips", async () => {
 		const deps = makeDanglingDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
@@ -868,7 +875,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 		const deps = makeDanglingDeps({
 			"notes/active.md": { "MissingNote": 1 },
 		});
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 
 		const viewApp = (view as unknown as { app: App }).app;
 		const mockFile = new TFile();
@@ -901,7 +908,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 		const deps = makeDanglingDeps({
 			"notes/active.md": { "TargetA": 1, "TargetB": 1 },
 		});
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
@@ -923,7 +930,7 @@ describe("OrbitalView T3.4b — Dangling panel wiring", () => {
 	});
 
 	it("does not replace the dangling placeholder when danglingDeps is absent", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 
 		await view.onOpen();
 
@@ -966,7 +973,7 @@ function makeRecentDeps(): RecentDeps {
 describe("OrbitalView T4.3b — Recent panel wiring", () => {
 	it("renders RecentPanel empty state (not placeholder) when recentDeps provided and recent tab selected", async () => {
 		const deps = makeRecentDeps();
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, undefined, deps);
 
 		await view.onOpen();
 
@@ -986,7 +993,7 @@ describe("OrbitalView T4.3b — Recent panel wiring", () => {
 	});
 
 	it("does not replace the recent placeholder when recentDeps is absent", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 
 		await view.onOpen();
 
@@ -1002,7 +1009,7 @@ describe("OrbitalView T4.3b — Recent panel wiring", () => {
 	it("calls store.list() when recent tab is rendered", async () => {
 		const deps = makeRecentDeps();
 		const listSpy = vi.spyOn(deps.store, "list");
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, undefined, deps);
 
 		await view.onOpen();
 
@@ -1021,7 +1028,7 @@ describe("OrbitalView T4.3b — Recent panel wiring", () => {
 
 describe("OrbitalView T5.2 — Panel focus on tab switch (Gap A)", () => {
 	it("tabpanel element has tabindex='-1' (programmatically focusable)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const panel = view.contentEl.querySelector("[role='tabpanel']") as HTMLElement;
@@ -1029,7 +1036,7 @@ describe("OrbitalView T5.2 — Panel focus on tab switch (Gap A)", () => {
 	});
 
 	it("switching tab renders the new panel with tabindex='-1'", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const danglingTab = view.contentEl.querySelector("[data-tab-id='dangling']") as HTMLElement;
@@ -1041,7 +1048,7 @@ describe("OrbitalView T5.2 — Panel focus on tab switch (Gap A)", () => {
 	});
 
 	it("focus() is called on the tabpanel after a tab switch (not on passive refresh)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		// Grab a reference to the initial panel and spy on its focus
@@ -1064,7 +1071,7 @@ describe("OrbitalView T5.2 — Panel focus on tab switch (Gap A)", () => {
 	});
 
 	it("refreshActivePanel does NOT steal focus from the current panel (passive refresh)", async () => {
-		const view = new OrbitalView(makeLeaf());
+		const view = new OrbitalView(realLeaf(makeLeaf()));
 		await view.onOpen();
 
 		const panel = view.contentEl.querySelector("[role='tabpanel']") as HTMLElement;
@@ -1086,7 +1093,7 @@ describe("OrbitalView T5.2 — Panel focus on tab switch (Gap A)", () => {
 describe("OrbitalView — dangling search box focus", () => {
 	/** Mount the view's contentEl so input.focus()/document.activeElement work in jsdom. */
 	async function openDanglingTab(deps: DanglingDeps): Promise<OrbitalView> {
-		const view = new OrbitalView(makeLeaf(), undefined, undefined, deps);
+		const view = new OrbitalView(realLeaf(makeLeaf()), undefined, undefined, deps);
 		const viewApp = (view as unknown as { app: App }).app;
 		(viewApp.workspace.getActiveFile as ReturnType<typeof vi.fn>).mockReturnValue(null);
 

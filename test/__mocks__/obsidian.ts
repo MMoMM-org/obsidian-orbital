@@ -964,8 +964,8 @@ export function prepareFuzzySearch(
 		if (needle === "") return { score: 0, matches: [] };
 		let hi = 0;
 		const matches: number[][] = [];
-		for (let ni = 0; ni < needle.length; ni++) {
-			const found = haystack.indexOf(needle[ni], hi);
+		for (const char of needle) {
+			const found = haystack.indexOf(char, hi);
 			if (found === -1) return null;
 			matches.push([found, found + 1]);
 			hi = found + 1;

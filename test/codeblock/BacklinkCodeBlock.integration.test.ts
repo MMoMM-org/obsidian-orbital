@@ -28,6 +28,7 @@ import {
 	getAllTags,
 	createMockTFile,
 } from "../__mocks__/obsidian";
+import { newPlugin, runCleanup } from "../helpers/real";
 import type { TFile, CachedMetadata, ReferenceCache } from "../__mocks__/obsidian";
 import { BacklinkCodeBlock } from "codeblock/BacklinkCodeBlock";
 import { DEFAULT_SETTINGS } from "types/index";
@@ -190,15 +191,13 @@ async function integrationSetup(opts: SetupOpts = {}): Promise<SetupResult> {
 
 	// Instantiate OrbitalPlugin and run onload (builds the real LinkGraphIndex)
 	const { default: OrbitalPlugin } = await import("main");
-	const plugin = new OrbitalPlugin(
-		app as unknown as Parameters<typeof OrbitalPlugin>[0],
-	);
+	const plugin = newPlugin(OrbitalPlugin, app);
 	await plugin.onload();
 
 	// Capture the orbital-backlinks processor handler
 	const entry = vi
 		.mocked(plugin.registerMarkdownCodeBlockProcessor)
-		.mock.calls.find((c: string[]) => c[0] === "orbital-backlinks");
+		.mock.calls.find((c) => c[0] === "orbital-backlinks");
 	if (!entry) throw new Error("orbital-backlinks processor was not registered");
 
 	const handler = entry[1] as (
@@ -332,7 +331,9 @@ describe("BacklinkCodeBlock integration — live refresh", () => {
 		// Simulate a second source linking to Subject.md
 		resolvedLinks["c.md"] = { "Subject.md": 1 };
 		const cFile = makeFile("c.md");
-		const origImpl = vi.mocked(app.vault.getFileByPath).getMockImplementation();
+		const origImpl = vi.mocked(app.vault.getFileByPath).getMockImplementation() as
+			| ((path: string) => TFile | null)
+			| undefined;
 		vi.mocked(app.vault.getFileByPath).mockImplementation((p: string) => {
 			if (p === "c.md") return cFile;
 			return origImpl?.(p) ?? null;
@@ -429,7 +430,7 @@ describe("BacklinkCodeBlock integration — cleanup", () => {
 		changedTrigger();
 
 		// Unload before the timer fires (cancels the debouncer via register())
-		child._runCleanup();
+		runCleanup(child);
 
 		vi.advanceTimersByTime(1000);
 
@@ -451,9 +452,7 @@ describe("BacklinkCodeBlock integration — cleanup", () => {
 		});
 
 		const { default: OrbitalPlugin } = await import("main");
-		const plugin = new OrbitalPlugin(
-			app as unknown as Parameters<typeof OrbitalPlugin>[0],
-		);
+		const plugin = newPlugin(OrbitalPlugin, app);
 		await plugin.onload();
 
 		const getHandler = (): ((
@@ -463,7 +462,7 @@ describe("BacklinkCodeBlock integration — cleanup", () => {
 		) => void) => {
 			const entry = vi
 				.mocked(plugin.registerMarkdownCodeBlockProcessor)
-				.mock.calls.find((c: string[]) => c[0] === "orbital-backlinks");
+				.mock.calls.find((c) => c[0] === "orbital-backlinks");
 			return entry![1] as (
 				source: string,
 				el: HTMLElement,
@@ -489,7 +488,7 @@ describe("BacklinkCodeBlock integration — cleanup", () => {
 			.mock.calls.filter((c) => c[0] === "changed").length;
 
 		// Unload first block, mount second
-		child1._runCleanup();
+		runCleanup(child1);
 		mountChild();
 		const changedCountAfterSecond = vi
 			.mocked(app.metadataCache.on)

@@ -15,6 +15,7 @@ import {
 	augmentEl,
 	createMockTFile,
 } from "../../__mocks__/obsidian";
+import { realApp } from "../../helpers/real";
 import type { TFile, ReferenceCache, CachedMetadata } from "../../__mocks__/obsidian";
 import { LinkGraphIndex } from "graph/LinkGraphIndex";
 import type { MetadataCache as IndexMetadataCache } from "graph/LinkGraphIndex";
@@ -107,7 +108,7 @@ function setup(opts: SetupOptions = {}) {
 
 	const deps: ContextPanelDeps = {
 		index,
-		app,
+		app: realApp(app),
 		getSettings: () => settings,
 		isExcluded: () => false,
 		registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
