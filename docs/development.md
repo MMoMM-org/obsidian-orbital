@@ -11,6 +11,7 @@ git config core.hooksPath .githooks
 npm install
 npm run dev       # esbuild watch — rebuilds on every save
 npm run build     # production build (tsc check + esbuild)
+npm run typecheck # tsc over src/ and test/
 npm test          # vitest unit tests
 npm run lint      # eslint (src/) + stylelint (styles.css)
 npm run lint:css  # just the CSS browser-compat check

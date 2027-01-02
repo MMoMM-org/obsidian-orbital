@@ -24,7 +24,9 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { App, WorkspaceLeaf, Notice, Platform, Keymap } from "../__mocks__/obsidian";
+import { newPlugin } from "../helpers/real";
 import { VIEW_TYPE } from "view/OrbitalView";
+import type { DanglingDeps } from "view/OrbitalView";
 import { DEFAULT_SETTINGS } from "types/index";
 
 // ---------------------------------------------------------------------------
@@ -37,7 +39,7 @@ function makeApp(): App {
 
 async function makePlugin(app: App) {
 	const { default: OrbitalPlugin } = await import("main");
-	return new OrbitalPlugin(app as unknown as Parameters<typeof OrbitalPlugin>[0]);
+	return newPlugin(OrbitalPlugin, app);
 }
 
 /**
@@ -56,7 +58,7 @@ async function buildWiredView(
 	const plugin = await makePlugin(app);
 	await plugin.onload();
 
-	const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as
+	const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as
 		| ((leaf: WorkspaceLeaf) => unknown)
 		| undefined;
 	if (!factory) throw new Error("registerView factory not captured");
@@ -82,7 +84,7 @@ async function buildWiredView(
 
 function setActiveFile(
 	app: App,
-	view: { app: App },
+	view: { app: unknown },
 	path: string,
 ): void {
 	const mockFile = {
@@ -93,8 +95,13 @@ function setActiveFile(
 	};
 	const asFile = mockFile as ReturnType<typeof app.workspace.getActiveFile>;
 	vi.mocked(app.workspace.getActiveFile).mockReturnValue(asFile);
-	vi.mocked(view.app.workspace.getActiveFile).mockReturnValue(asFile);
+	vi.mocked((view.app as App).workspace.getActiveFile).mockReturnValue(asFile);
 }
+
+/** DanglingPanel asks for it, but no test here opens it. */
+const NoRenameTargetPicker = vi.fn().mockImplementation(function () {
+	return { pick: async () => null };
+}) as unknown as DanglingDeps["renameTargetPicker"];
 
 async function tick(ms = 10): Promise<void> {
 	await new Promise<void>((r) => setTimeout(r, ms));
@@ -163,7 +170,7 @@ describe("AC1 — Single tabbed sidebar pane", () => {
 		// Simulate a reload: close + reopen — create a fresh view and restore state
 		const { OrbitalView } = await import("view/OrbitalView");
 		const { plugin } = await buildWiredView();
-		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as (leaf: WorkspaceLeaf) => unknown;
+		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as (leaf: WorkspaceLeaf) => unknown;
 		const newLeaf = new WorkspaceLeaf();
 		const freshView = factory(newLeaf) as InstanceType<typeof OrbitalView>;
 		await freshView.onOpen();
@@ -533,7 +540,7 @@ describe("AC3 — Dangling Links tab", () => {
 
 		// The real plugin builds its own service — we test through the assembled view
 		// by using the real ConfirmRewriteModal (mock Modal fires onOpen synchronously).
-		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as (leaf: WorkspaceLeaf) => unknown;
+		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as (leaf: WorkspaceLeaf) => unknown;
 		const { OrbitalView } = await import("view/OrbitalView");
 		const leaf = new WorkspaceLeaf();
 		const wiredView = factory(leaf) as InstanceType<typeof OrbitalView>;
@@ -572,7 +579,7 @@ describe("AC3 — Dangling Links tab", () => {
 			"notes/a.md": { OldTarget: 2 },
 			"notes/b.md": { OldTarget: 1 },
 		};
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockService = {
@@ -596,7 +603,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -608,13 +615,14 @@ describe("AC3 — Dangling Links tab", () => {
 			getSearchQuery: () => "",
 			setSearchQuery: vi.fn(),
 			service: mockService,
-			ConfirmRewriteModal: MockConfirmModal as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			ConfirmRewriteModal: MockConfirmModal as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
 			folderPicker: vi.fn().mockImplementation(function () {
 				return { pickFolder: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
 			notePicker: vi.fn().mockImplementation(function () {
 				return { pickNote: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: vi.fn(async () => ({ file: { path: "OldTarget.md" }, existed: false })),
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -646,7 +654,7 @@ describe("AC3 — Dangling Links tab", () => {
 
 		const indexApp = new App();
 		indexApp.metadataCache.unresolvedLinks = { "notes/src.md": { DanglingTarget: 1 } };
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockService = {
@@ -673,7 +681,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -685,11 +693,12 @@ describe("AC3 — Dangling Links tab", () => {
 			getSearchQuery: () => "",
 			setSearchQuery: vi.fn(),
 			service: mockService,
-			ConfirmRewriteModal: MockConfirmModal as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			ConfirmRewriteModal: MockConfirmModal as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
 			folderPicker: vi.fn().mockImplementation(function () {
 				return { pickFolder: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
-			notePicker: MockNotePicker as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
+			notePicker: MockNotePicker as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: vi.fn(async () => ({ file: { path: "DanglingTarget.md" }, existed: false })),
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -719,7 +728,7 @@ describe("AC3 — Dangling Links tab", () => {
 
 		const indexApp = new App();
 		indexApp.metadataCache.unresolvedLinks = { "notes/src.md": { MissingNote: 1 } };
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockCreateNote = vi.fn(async () => ({ file: { path: "MissingNote.md" }, existed: false }));
@@ -735,7 +744,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -752,11 +761,12 @@ describe("AC3 — Dangling Links tab", () => {
 				applyAlias: vi.fn(async () => ({ filesSucceeded: 0, filesFailed: [] })),
 				applyDelete: vi.fn(async () => ({ filesSucceeded: 0, filesFailed: [] })),
 			},
-			ConfirmRewriteModal: vi.fn() as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
-			folderPicker: MockFolderPicker as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
+			ConfirmRewriteModal: vi.fn() as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			folderPicker: MockFolderPicker as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
 			notePicker: vi.fn().mockImplementation(function () {
 				return { pickNote: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: mockCreateNote,
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -783,7 +793,7 @@ describe("AC3 — Dangling Links tab", () => {
 
 		const indexApp = new App();
 		indexApp.metadataCache.unresolvedLinks = { "notes/src.md": { GhostLink: 1 } };
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockService = {
@@ -804,7 +814,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -816,13 +826,14 @@ describe("AC3 — Dangling Links tab", () => {
 			getSearchQuery: () => "",
 			setSearchQuery: vi.fn(),
 			service: mockService,
-			ConfirmRewriteModal: MockConfirmModal as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			ConfirmRewriteModal: MockConfirmModal as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
 			folderPicker: vi.fn().mockImplementation(function () {
 				return { pickFolder: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
 			notePicker: vi.fn().mockImplementation(function () {
 				return { pickNote: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: vi.fn(async () => ({ file: { path: "GhostLink.md" }, existed: false })),
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -859,7 +870,7 @@ describe("AC3 — Dangling Links tab", () => {
 		indexApp.metadataCache.unresolvedLinks = {
 			"notes/src.md": { ComplexTarget: 3 }, // 3 = [[CT]], [[CT|alias]], [[CT#heading]]
 		};
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockService = {
@@ -879,7 +890,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -891,13 +902,14 @@ describe("AC3 — Dangling Links tab", () => {
 			getSearchQuery: () => "",
 			setSearchQuery: vi.fn(),
 			service: mockService,
-			ConfirmRewriteModal: MockConfirmModal as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			ConfirmRewriteModal: MockConfirmModal as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
 			folderPicker: vi.fn().mockImplementation(function () {
 				return { pickFolder: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
 			notePicker: vi.fn().mockImplementation(function () {
 				return { pickNote: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: vi.fn(async () => ({ file: { path: "ComplexTarget.md" }, existed: false })),
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -925,7 +937,7 @@ describe("AC3 — Dangling Links tab", () => {
 			"notes/b.md": { BrokenLink: 1 },
 			"notes/c.md": { BrokenLink: 1 },
 		};
-		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as Parameters<typeof LinkGraphIndex>[0]);
+		const idx = new LinkGraphIndex(indexApp.metadataCache as unknown as ConstructorParameters<typeof LinkGraphIndex>[0]);
 		idx.buildFull();
 
 		const mockService = {
@@ -956,7 +968,7 @@ describe("AC3 — Dangling Links tab", () => {
 		const panel = new DanglingPanel({
 			index: idx,
 			getSettings: () => DEFAULT_SETTINGS,
-			app: indexApp as unknown as Parameters<typeof DanglingPanel>[0]["app"],
+			app: indexApp as unknown as ConstructorParameters<typeof DanglingPanel>[0]["app"],
 			getGrouping: () => "target",
 			setGrouping: vi.fn(),
 			getScope: () => "vault",
@@ -968,13 +980,14 @@ describe("AC3 — Dangling Links tab", () => {
 			getSearchQuery: () => "",
 			setSearchQuery: vi.fn(),
 			service: mockService,
-			ConfirmRewriteModal: MockConfirmModal as unknown as Parameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
+			ConfirmRewriteModal: MockConfirmModal as unknown as ConstructorParameters<typeof DanglingPanel>[0]["ConfirmRewriteModal"],
 			folderPicker: vi.fn().mockImplementation(function () {
 				return { pickFolder: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["folderPicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["folderPicker"],
 			notePicker: vi.fn().mockImplementation(function () {
 				return { pickNote: async () => null };
-			}) as unknown as Parameters<typeof DanglingPanel>[0]["notePicker"],
+			}) as unknown as ConstructorParameters<typeof DanglingPanel>[0]["notePicker"],
+			renameTargetPicker: NoRenameTargetPicker,
 			createNote: vi.fn(async () => ({ file: { path: "BrokenLink.md" }, existed: false })),
 			registerDomEvent: (el, type, handler) => el.addEventListener(type, handler as EventListener),
 		});
@@ -1271,7 +1284,7 @@ describe("AC4 — Recent Files tab", () => {
 		plugin.settings.excludeTagPatterns = ["archive"];
 
 		// Build and wire the view manually (same pattern as AC3.3 first subtest).
-		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as (leaf: WorkspaceLeaf) => unknown;
+		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as (leaf: WorkspaceLeaf) => unknown;
 		const { OrbitalView } = await import("view/OrbitalView");
 		const leaf = new WorkspaceLeaf();
 		const wiredView = factory(leaf) as InstanceType<typeof OrbitalView>;
@@ -1534,7 +1547,7 @@ describe("AC6 — Settings", () => {
 		const { SettingsTab } = await import("settings/SettingsTab");
 		const { augmentEl } = await import("../__mocks__/obsidian");
 
-		const tab = new SettingsTab(app as unknown as Parameters<typeof SettingsTab>[0], plugin as unknown as Parameters<typeof SettingsTab>[1]);
+		const tab = new SettingsTab(app as unknown as ConstructorParameters<typeof SettingsTab>[0], plugin as unknown as ConstructorParameters<typeof SettingsTab>[1]);
 		const containerEl = augmentEl(document.createElement("div"));
 		(tab as unknown as { containerEl: HTMLElement }).containerEl = containerEl;
 		tab.display();
@@ -1570,7 +1583,7 @@ describe("AC6 — Settings", () => {
 		const { SettingsTab } = await import("settings/SettingsTab");
 		const { augmentEl } = await import("../__mocks__/obsidian");
 
-		const tab = new SettingsTab(app as unknown as Parameters<typeof SettingsTab>[0], plugin as unknown as Parameters<typeof SettingsTab>[1]);
+		const tab = new SettingsTab(app as unknown as ConstructorParameters<typeof SettingsTab>[0], plugin as unknown as ConstructorParameters<typeof SettingsTab>[1]);
 		const containerEl = augmentEl(document.createElement("div"));
 		(tab as unknown as { containerEl: HTMLElement }).containerEl = containerEl;
 		tab.display();
@@ -1591,7 +1604,7 @@ describe("AC6 — Settings", () => {
 
 		// --- Part 2: panel reflects the change without restart ---
 		// Build the wired OrbitalView (same factory-capture pattern as other tests).
-		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as (leaf: WorkspaceLeaf) => unknown;
+		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as (leaf: WorkspaceLeaf) => unknown;
 		const { OrbitalView } = await import("view/OrbitalView");
 		const leaf = new WorkspaceLeaf();
 		const wiredView = factory(leaf) as InstanceType<typeof OrbitalView>;

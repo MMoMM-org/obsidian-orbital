@@ -9,13 +9,14 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { App, createMockTFile } from "../__mocks__/obsidian";
+import { newPlugin, runCleanup } from "../helpers/real";
 import type { TFile } from "../__mocks__/obsidian";
 
 const SUBJECT = "Subject.md";
 
 async function makePlugin(app: App) {
 	const { default: OrbitalPlugin } = await import("main");
-	return new OrbitalPlugin(app as unknown as Parameters<typeof OrbitalPlugin>[0]);
+	return newPlugin(OrbitalPlugin, app);
 }
 
 function makeApp(): App {
@@ -101,7 +102,7 @@ describe("auto-footer — plugin integration", () => {
 		await flush();
 		expect(parent.querySelector(".orbital-backlink-footer")).not.toBeNull();
 
-		plugin._runCleanup();
+		runCleanup(plugin);
 
 		expect(parent.querySelector(".orbital-backlink-footer")).toBeNull();
 	});

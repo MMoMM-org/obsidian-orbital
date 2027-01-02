@@ -18,6 +18,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { App } from "./__mocks__/obsidian";
+import { newPlugin, runCleanup } from "./helpers/real";
 
 // ---------------------------------------------------------------------------
 // Factory helpers
@@ -35,7 +36,7 @@ async function makePlugin(app: App) {
 	// Bypass Vite module cache with a cache-busting query param isn't straightforward,
 	// so we keep a single static import and construct fresh instances.
 	const { default: OrbitalPlugin } = await import("main");
-	return new OrbitalPlugin(app as unknown as Parameters<typeof OrbitalPlugin>[0]);
+	return newPlugin(OrbitalPlugin, app);
 }
 
 // ---------------------------------------------------------------------------
@@ -383,7 +384,7 @@ describe("T2.4 — active-leaf-change debounce coalescing", () => {
 		const cancelSpy = vi.spyOn(debouncer as { cancel: () => void }, "cancel");
 
 		// Simulate unload
-		plugin._runCleanup();
+		runCleanup(plugin);
 
 		expect(cancelSpy).toHaveBeenCalledOnce();
 	});
@@ -418,7 +419,7 @@ describe("T2.4 — event cleanup via registerEvent", () => {
 		const cancelSpy = vi.spyOn(debouncer as { cancel: () => void }, "cancel");
 
 		// Run cleanup
-		plugin._runCleanup();
+		runCleanup(plugin);
 
 		expect(cancelSpy).toHaveBeenCalledOnce();
 	});

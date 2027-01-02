@@ -17,6 +17,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { App, Plugin } from "../__mocks__/obsidian";
+import { realApp } from "../helpers/real";
 import { DEFAULT_SETTINGS } from "types/index";
 import { SettingsTab } from "settings/SettingsTab";
 import type OrbitalPlugin from "main";
@@ -36,7 +37,7 @@ function makePlugin(): OrbitalPlugin {
 
 function makeTab(plugin: OrbitalPlugin): SettingsTab {
 	const app = new App();
-	return new SettingsTab(app, plugin);
+	return new SettingsTab(realApp(app), plugin);
 }
 
 function renderTab(tab: SettingsTab): HTMLElement {

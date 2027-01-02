@@ -14,6 +14,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { App, WorkspaceLeaf } from "./__mocks__/obsidian";
+import { newPlugin } from "./helpers/real";
 import { VIEW_TYPE } from "view/OrbitalView";
 
 // ---------------------------------------------------------------------------
@@ -31,7 +32,7 @@ async function makePlugin(app: App) {
 	// OrbitalPlugin constructor takes (app, manifest) from Obsidian Plugin base;
 	// the mock Plugin constructor accepts an optional App.
 	// We cast to access internals needed by tests.
-	const plugin = new OrbitalPlugin(app as unknown as Parameters<typeof OrbitalPlugin>[0]);
+	const plugin = newPlugin(OrbitalPlugin, app);
 	return plugin;
 }
 
@@ -71,7 +72,7 @@ describe("OrbitalPlugin onload — view registration", () => {
 
 		const leaf = new WorkspaceLeaf();
 		const { OrbitalView } = await import("view/OrbitalView");
-		const view = (factory as (leaf: WorkspaceLeaf) => unknown)(leaf);
+		const view = (factory as unknown as (leaf: WorkspaceLeaf) => unknown)(leaf);
 		expect(view).toBeInstanceOf(OrbitalView);
 	});
 
@@ -319,7 +320,7 @@ describe("T5.1 integration: Relations Manage → switches to Dangling tab filter
 		await plugin.onload();
 
 		// Build the view via the registered factory
-		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as
+		const factory = vi.mocked(plugin.registerView).mock.calls[0]?.[1] as unknown as
 			| ((leaf: WorkspaceLeaf) => unknown)
 			| undefined;
 		if (!factory) throw new Error("registerView factory not captured");
@@ -351,13 +352,13 @@ describe("T5.1 integration: Relations Manage → switches to Dangling tab filter
 	 */
 	function setActiveFile(
 		app: App,
-		view: { app: App },
+		view: { app: unknown },
 		path: string,
 	): void {
 		const mockFile = { path, basename: path.split("/").pop()?.replace(/\.md$/, "") ?? path, extension: "md", parent: null };
 		const asFile = mockFile as ReturnType<typeof app.workspace.getActiveFile>;
 		vi.mocked(app.workspace.getActiveFile).mockReturnValue(asFile);
-		vi.mocked(view.app.workspace.getActiveFile).mockReturnValue(asFile);
+		vi.mocked((view.app as App).workspace.getActiveFile).mockReturnValue(asFile);
 	}
 
 	it("clicking 'Manage →' on a Missing item switches the active tab to Dangling", async () => {

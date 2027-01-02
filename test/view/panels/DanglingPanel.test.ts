@@ -152,7 +152,7 @@ function makeDeps(overrides: DepsOverrides = {}): DanglingPanelDeps & {
 	const deps: DanglingPanelDeps = {
 		index,
 		getSettings: () => settings,
-		app: appInstance,
+		app: appInstance as unknown as DanglingPanelDeps["app"],
 		getGrouping: () => grouping,
 		setGrouping: (g) => { grouping = g; },
 		getScope: () => scope,
@@ -169,7 +169,7 @@ function makeDeps(overrides: DepsOverrides = {}): DanglingPanelDeps & {
 		notePicker,
 		renameTargetPicker,
 		createNote,
-		registerDomEvent,
+		registerDomEvent: registerDomEvent as DanglingPanelDeps["registerDomEvent"],
 	};
 
 	return { ...deps, appInstance, service, ConfirmRewriteModal, folderPicker, notePicker, renameTargetPicker, createNote, _getActiveFilter: () => activeFilter };
