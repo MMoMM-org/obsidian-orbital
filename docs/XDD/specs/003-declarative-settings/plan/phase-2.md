@@ -1,6 +1,6 @@
 ---
 title: "Phase 2: Live tests, images and docs"
-status: pending
+status: in_progress
 version: "1.0"
 phase: 2
 ---
